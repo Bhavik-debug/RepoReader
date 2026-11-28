@@ -16,6 +16,7 @@ from qdrant_client.models import (
     FieldCondition,
     Filter,
     FilterSelector,
+    HasIdCondition,
     MatchAny,
     MatchValue,
     PayloadSchemaType,
@@ -100,6 +101,31 @@ class QdrantManager:
             flt = Filter(must=[FieldCondition(key="repo_id", match=MatchValue(value=repo_id)),
                                FieldCondition(key="file_path", match=MatchAny(any=file_paths[i:i + 200]))])
             self.client.delete(name, points_selector=FilterSelector(filter=flt), wait=True)
+
+    def get_vectors(self, name: str, ids: list[str]) -> dict[str, list[float]]:
+        """Existing vectors by point id (used to reuse embeddings for chunks whose text did not change)."""
+        out: dict[str, list[float]] = {}
+        if not ids or not self.exists(name):
+            return out
+        for i in range(0, len(ids), 256):
+            for p in self.client.retrieve(name, ids=ids[i:i + 256], with_vectors=True, with_payload=False):
+                if p.vector is not None:
+                    out[str(p.id)] = list(p.vector)  # type: ignore[arg-type]
+        return out
+
+    def delete_stale(self, name: str, repo_id: str, keep_ids: list[str], file_paths: list[str] | None) -> None:
+        """Delete this repo's points that are NOT in `keep_ids`, restricted to `file_paths` (None = all files).
+
+        Runs after the new points are written (upsert-then-delete), so the previous index stays queryable during
+        a sync, and it also removes orphans left by an interrupted earlier run (they are not in keep_ids)."""
+        if not self.exists(name) or file_paths == []:
+            return
+        must = [FieldCondition(key="repo_id", match=MatchValue(value=repo_id))]
+        must_not = [HasIdCondition(has_id=keep_ids)] if keep_ids else []
+        paths = [None] if file_paths is None else [file_paths[i:i + 200] for i in range(0, len(file_paths), 200)]
+        for group in paths:
+            conds = must + ([FieldCondition(key="file_path", match=MatchAny(any=group))] if group else [])
+            self.client.delete(name, points_selector=FilterSelector(filter=Filter(must=conds, must_not=must_not)), wait=True)
 
     def search(self, name: str, repo_id: str, vector: list[float], limit: int) -> list[dict]:
         flt = Filter(must=[FieldCondition(key="repo_id", match=MatchValue(value=repo_id))])

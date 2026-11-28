@@ -138,3 +138,23 @@ def test_index_rejects_non_github_urls(client, url):
 def test_delete_repo_removes_index(client):
     assert client.delete("/repos/repo1", headers=H).json()["deleted"] is True
     assert client.get("/repos/repo1/architecture", headers=H).status_code == 404
+
+
+def test_progress_reporting_never_blocks_indexing(monkeypatch):
+    import time as _t
+    posted = []
+
+    def slow_post(url, json=None, headers=None, timeout=None):
+        _t.sleep(0.3)
+        posted.append(json)
+        return type("R", (), {"raise_for_status": lambda self: None})()
+    monkeypatch.setattr(main.requests, "post", slow_post)
+    rep = main._Reporter("repo1", Settings(engine_api_key=KEY))
+    t = _t.perf_counter()
+    for i in range(20):
+        rep.progress("embedding" if i % 2 else "parsing", i, 20, "x")   # phase changes are never throttled
+    assert _t.perf_counter() - t < 0.1                                   # indexing thread did not wait on HTTP
+    rep.close()
+    rep.post({"status": "READY"}, final=True)
+    _t.sleep(0.4)
+    assert posted[-1] == {"status": "READY"}                             # nothing arrives after the final status

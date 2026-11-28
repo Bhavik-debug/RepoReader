@@ -49,6 +49,11 @@ class Chunk:
         return hashlib.sha256(self.content.encode("utf-8")).hexdigest()
 
     @property
+    def emb_sha(self) -> str:
+        """Hash of exactly what gets embedded; equal hashes => the stored vector can be reused."""
+        return hashlib.sha256(self.embedding_text().encode("utf-8")).hexdigest()
+
+    @property
     def id(self) -> str:
         key = f"{self.repo_id}:{self.file_path}:{self.start_line}:{self.end_line}:{self.content_sha}"
         return str(uuid.uuid5(CHUNK_NAMESPACE, key))
@@ -76,6 +81,7 @@ class Chunk:
             "start_line": self.start_line, "end_line": self.end_line, "symbol_name": self.symbol_name,
             "symbol_type": self.symbol_type, "parent_symbol": self.parent_symbol, "symbols": self.symbols[:30],
             "imports": self.imports[:30], "part": self.part, "content_sha": self.content_sha,
+            "emb_sha": self.emb_sha,
             "raw_code_content": self.content,
         }
 

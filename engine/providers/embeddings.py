@@ -33,14 +33,18 @@ class LocalHFEmbeddingProvider:
     _lock = threading.Lock()
     _cache: dict[str, tuple] = {}
 
-    def __init__(self, model_id: str, batch_size: int = 64):
+    def __init__(self, model_id: str, batch_size: int = 64, max_tokens: int = 512):
         self.model_id = model_id
         self.batch_size = batch_size
+        # Truncation length is part of the vector space: a different value gets a different version (and
+        # therefore a separate collection), so vectors produced with different limits are never mixed.
+        self.max_tokens = max_tokens
         self._dim: int | None = None
 
     @property
     def version(self) -> str:
-        return f"local-{_slug(self.model_id)}"
+        suffix = "" if self.max_tokens == 512 else f"-t{self.max_tokens}"
+        return f"local-{_slug(self.model_id)}{suffix}"
 
     def _load(self):
         with self._lock:
@@ -66,16 +70,22 @@ class LocalHFEmbeddingProvider:
         import torch
         import torch.nn.functional as F
         tok, model = self._load()
-        out: list[list[float]] = []
-        for i in range(0, len(texts), self.batch_size):
-            enc = tok(texts[i:i + self.batch_size], padding=True, truncation=True, return_tensors="pt")
-            with torch.no_grad():
+        # Batch texts of similar length together: padding to the longest item in a batch is wasted compute.
+        # Mean pooling ignores padding, so the vectors are identical to unsorted batching (verified: cos = 1.0).
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+        out: list[list[float] | None] = [None] * len(texts)
+        for i in range(0, len(order), self.batch_size):
+            idx = order[i:i + self.batch_size]
+            enc = tok([texts[j] for j in idx], padding=True, truncation=True, max_length=self.max_tokens,
+                      return_tensors="pt")
+            with torch.inference_mode():
                 tokens = model(**enc)[0]
             mask = enc["attention_mask"].unsqueeze(-1).expand(tokens.size()).float()
             pooled = torch.sum(tokens * mask, 1) / torch.clamp(mask.sum(1), min=1e-9)
-            out.extend(F.normalize(pooled, p=2, dim=1).tolist())
+            for j, v in zip(idx, F.normalize(pooled, p=2, dim=1).tolist(), strict=True):
+                out[j] = v
         self._dim = len(out[0])
-        return out
+        return out  # type: ignore[return-value]
 
     # The MiniLM family is symmetric: queries and passages are embedded the same way.
     def embed_passages(self, texts: list[str]) -> list[list[float]]:
@@ -99,7 +109,7 @@ class NvidiaEmbeddingProvider:
     """
 
     def __init__(self, model: str, base_url: str, api_key: str, settings: Settings, batch_size: int = 32,
-                 transport: httpx.BaseTransport | None = None):
+                 transport: httpx.BaseTransport | None = None, concurrency: int = 2):
         enforce_hosted_policy(settings.allow_hosted_inference, is_hosted_url(base_url), f"Embedding model '{model}'", base_url)
         if not api_key:
             raise ProviderError("config", "Embedding API key missing (set NVIDIA_API_KEY).")
@@ -111,6 +121,9 @@ class NvidiaEmbeddingProvider:
         self.retry = RetryPolicy(max_attempts=4)
         self._transport = transport
         self._dim: int | None = None
+        # Bounded parallel requests: hosted embedding latency is network-bound, so a few requests in flight
+        # raise throughput; 429s are still handled per request by the retry policy (Retry-After honoured).
+        self.concurrency = max(1, concurrency)
 
     @property
     def version(self) -> str:
@@ -157,9 +170,14 @@ class NvidiaEmbeddingProvider:
             return self._embed_isolating(texts[:mid]) + self._embed_isolating(texts[mid:])
 
     def embed_passages(self, texts: list[str]) -> list[list[float] | None]:
-        out: list[list[float] | None] = []
-        for i in range(0, len(texts), self.batch_size):
-            out.extend(self._embed_isolating(texts[i:i + self.batch_size]))
+        batches = [texts[i:i + self.batch_size] for i in range(0, len(texts), self.batch_size)]
+        if self.concurrency > 1 and len(batches) > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max_workers=self.concurrency) as pool:
+                results = list(pool.map(self._embed_isolating, batches))  # map preserves order
+        else:
+            results = [self._embed_isolating(b) for b in batches]
+        out: list[list[float] | None] = [v for r in results for v in r]
         first = next((v for v in out if v is not None), None)
         if first is not None:
             self._dim = len(first)
@@ -180,9 +198,11 @@ class NvidiaEmbeddingProvider:
 def build_embedding_provider(settings: Settings):
     if settings.embedding_provider == "nvidia":
         return NvidiaEmbeddingProvider(settings.embedding_model, settings.embedding_base_url,
-                                       settings.embedding_api_key, settings, settings.embedding_batch_size)
+                                       settings.embedding_api_key, settings, settings.embedding_batch_size,
+                                       concurrency=settings.embedding_concurrency)
     if settings.embedding_provider == "local":
-        return LocalHFEmbeddingProvider(settings.embedding_model)
+        return LocalHFEmbeddingProvider(settings.embedding_model, batch_size=settings.local_embedding_batch_size,
+                                        max_tokens=settings.local_embedding_max_tokens)
     raise ProviderError("config", f"Unknown EMBEDDING_PROVIDER '{settings.embedding_provider}' (use local|nvidia).")
 
 

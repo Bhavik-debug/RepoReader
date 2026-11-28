@@ -243,3 +243,12 @@ def test_content_screening_rejection_is_isolated_not_fatal():
     texts[5] = "FLAGGED text"
     out = emb.embed_passages(texts)
     assert len(out) == 10 and out[5] is None and all(v == [1.0, 0.0] for i, v in enumerate(out) if i != 5)
+
+
+def test_content_screening_rejection_is_classified():
+    def handler(req):
+        return httpx.Response(422, json={"error": {"message": "input rejected by content safety screening"}})
+    rr = NvidiaReranker("m", "https://ai.api.nvidia.com/x", "k", S(), transport=httpx.MockTransport(handler))
+    with pytest.raises(ProviderError) as e:
+        rr.score("q", ["p"])
+    assert e.value.kind == "content_filtered" and "content safety" in e.value.message

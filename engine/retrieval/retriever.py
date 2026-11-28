@@ -90,7 +90,11 @@ class HybridRetriever:
         weights: list[float] = []
         by_id: dict[str, dict] = {}
 
-        if self.use_vector:
+        # Vectors from a different embedding model/settings live in a different space: never compare against them.
+        stale_vectors = manifest.get("embedding_version") not in (None, getattr(self.embedder, "version", None))
+        if self.use_vector and stale_vectors:
+            debug["degraded"].append("embedding_settings_changed_sync_required")
+        if self.use_vector and not stale_vectors:
             t = time.time()
             try:
                 qv = self.embedder.embed_query(query)
@@ -145,7 +149,7 @@ class HybridRetriever:
                 top_score = head[0]["rerank_score"]
                 debug["reranker"] = getattr(self.reranker, "last_used", None) or getattr(self.reranker, "name", None)
             except Exception as exc:  # noqa: BLE001
-                logger.warning("Reranker failed (%s); using fused order", type(exc).__name__)
+                logger.warning("Reranker failed (%s %s); using fused order", type(exc).__name__, getattr(exc, "kind", ""))
                 debug["degraded"].append("rerank_unavailable")
             debug["timings_ms"]["rerank"] = round((time.time() - t) * 1000)
 

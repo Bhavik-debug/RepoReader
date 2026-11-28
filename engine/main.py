@@ -34,7 +34,8 @@ from answer.prompt import ABSTAIN_MARKER, build_messages  # noqa: E402
 from config import Settings  # noqa: E402
 from downloader import DownloadError, download_github_zip, parse_github_target, safe_extract  # noqa: E402
 from indexing.graph import impact_analysis  # noqa: E402
-from indexing.pipeline import IndexingError, index_repository  # noqa: E402
+from indexing.perf import IndexTimer  # noqa: E402
+from indexing.pipeline import PIPELINE_VERSION, IndexingError, index_repository  # noqa: E402
 from indexing.store import InvalidRepoId, RepoStore, check_repo_id  # noqa: E402
 from providers.base import ProviderError  # noqa: E402
 from providers.embeddings import build_embedding_provider  # noqa: E402
@@ -201,6 +202,28 @@ class _Reporter:
         self.url = f"{backend}/api/repos/{repo_id}/callback"
         self.headers = {"X-Engine-Key": settings.callback_secret} if settings.callback_secret else {}
         self.last = 0.0
+        self.phase = ""
+        self._pending: dict | None = None
+        self._cv = threading.Condition()
+        self._stopped = False
+        threading.Thread(target=self._sender, daemon=True, name="progress-sender").start()
+
+    def _sender(self) -> None:
+        """Posts progress off the indexing thread (latest-wins), so indexing never waits on the backend."""
+        while True:
+            with self._cv:
+                while self._pending is None and not self._stopped:
+                    self._cv.wait()
+                if self._stopped and self._pending is None:
+                    return
+                payload, self._pending = self._pending, None
+            self.post(payload)
+
+    def close(self) -> None:
+        with self._cv:
+            self._pending = None
+            self._stopped = True
+            self._cv.notify()
 
     def post(self, payload: dict, final: bool = False) -> None:
         attempts = 3 if final else 1
@@ -213,12 +236,17 @@ class _Reporter:
                 if attempt < attempts:
                     time.sleep(2 * attempt)
 
-    def progress(self, phase: str, done: int, total: int, message: str) -> None:
+    def progress(self, phase: str, done: int, total: int, message: str, elapsed_s: float | None = None,
+                 eta_s: float | None = None) -> None:
         now = time.time()
-        if phase not in ("done",) and now - self.last < 1.5:
+        # throttle, but never drop a stage transition (the UI shows the stage list)
+        if phase == self.phase and phase != "done" and now - self.last < 1.5:
             return
-        self.last = now
-        self.post({"status": "INDEXING", "progress": {"phase": phase, "done": done, "total": total, "message": message}})
+        self.last, self.phase = now, phase
+        with self._cv:
+            self._pending = {"status": "INDEXING", "progress": {"phase": phase, "done": done, "total": total,
+                                                                "message": message, "elapsedS": elapsed_s, "etaS": eta_s}}
+            self._cv.notify()
 
 
 def run_index_job(eng: Engine, req: IndexRequest) -> dict:
@@ -228,33 +256,43 @@ def run_index_job(eng: Engine, req: IndexRequest) -> dict:
         if eng.embedder is None:
             raise IndexingError(f"Embedding provider unavailable: {eng.errors.get('embedding', 'not configured')}")
         owner, repo, ref = parse_github_target(req.repo_url)
+        timer = IndexTimer()
         reporter.progress("downloading", 0, 1, f"Downloading {owner}/{repo}")
         zip_path = os.path.join(tmp, "archive.zip")
-        download_github_zip(owner, repo, zip_path, req.github_token or os.getenv("GITHUB_TOKEN") or None, ref,
-                            max_bytes=eng.settings.max_repo_zip_bytes)
+        with timer.stage("download"):
+            download_github_zip(owner, repo, zip_path, req.github_token or os.getenv("GITHUB_TOKEN") or None, ref,
+                                max_bytes=eng.settings.max_repo_zip_bytes)
         reporter.progress("extracting", 0, 1, "Extracting archive")
-        root = safe_extract(zip_path, os.path.join(tmp, "x"), max_total_bytes=eng.settings.max_extracted_bytes)
+        with timer.stage("extract"):
+            root = safe_extract(zip_path, os.path.join(tmp, "x"), max_total_bytes=eng.settings.max_extracted_bytes)
         os.remove(zip_path)
         stats = index_repository(req.repo_id, Path(root), embedder=eng.embedder, vstore=eng.vstore, store=eng.store,
-                                 mode=req.mode, progress=reporter.progress, max_files=eng.settings.max_repo_files)
+                                 mode=req.mode, progress=reporter.progress, max_files=eng.settings.max_repo_files,
+                                 timer=timer)
+        logger.info("Index perf for %s: %s", req.repo_id, json.dumps(stats.perf))
         eng.retriever.invalidate(req.repo_id)
         payload = {"status": "READY", "chunkCount": stats.chunks_total, "fileCount": stats.files_indexed,
                    "stats": {"mode": stats.mode, "added": stats.files_added, "changed": stats.files_changed,
                              "removed": stats.files_removed, "unchanged": stats.files_unchanged,
                              "chunksEmbedded": stats.chunks_embedded, "chunksWithoutVector": stats.chunks_without_vector,
+                             "chunksVectorReused": stats.chunks_vector_reused, "filesFailed": stats.files_failed,
+                             "stagesS": stats.perf.get("stages_s"),
                              "redactions": stats.redactions,
                              "skipped": stats.skipped, "parsers": stats.parsers, "durationS": stats.duration_s,
                              "embeddingModel": eng.embedder.model_id}}
+        reporter.close()
         reporter.post(payload, final=True)
         return payload
     except (DownloadError, IndexingError, ValueError, ProviderError) as e:
         msg = e.message if isinstance(e, ProviderError) else str(e)
         logger.error("Indexing failed for %s: %s", req.repo_id, msg)
+        reporter.close()
         reporter.post({"status": "FAILED", "error": msg[:300]}, final=True)
         return {"status": "FAILED", "error": msg}
     except Exception as e:  # noqa: BLE001
         logger.exception("Unexpected indexing error for %s", req.repo_id)
         msg = f"Indexing failed in the AI engine ({type(e).__name__}). Check the engine logs and retry."
+        reporter.close()
         reporter.post({"status": "FAILED", "error": msg}, final=True)
         return {"status": "FAILED", "error": msg}
     finally:
@@ -281,8 +319,12 @@ async def index_repo(payload: IndexRequest):
 async def repo_status(repo_id: str):
     manifest = repo_or_404(repo_id)
     job = get_engine().jobs.get(repo_id)
+    eng = get_engine()
+    current = getattr(eng.embedder, "version", None)
     return {"indexed_at": manifest["indexed_at"], "embedding_model": manifest["embedding_model"],
             "files": len(manifest["files"]), "stats": manifest["stats"],
+            "embedding_current": manifest.get("embedding_version") == current,
+            "pipeline_current": manifest.get("pipeline_version") == PIPELINE_VERSION,
             "job_running": bool(job and not job.done())}
 
 

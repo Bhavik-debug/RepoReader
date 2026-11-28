@@ -75,6 +75,11 @@ class Settings:
     embedding_base_url: str = NVIDIA_INTEGRATE_BASE
     embedding_api_key: str = field(repr=False, default="")
     embedding_batch_size: int = 32
+    embedding_concurrency: int = 2
+    local_embedding_batch_size: int = 64
+    # 256 = the MiniLM model card's limit; measured 2.1x faster indexing with no retrieval regression
+    # (eval/reports/retrieval_perf_check.md). 512 reproduces the pre-optimization vectors.
+    local_embedding_max_tokens: int = 256
 
     # --- reranking ---
     rerank_provider: str = "local"             # local | nvidia | none
@@ -139,6 +144,9 @@ class Settings:
             embedding_base_url=_str("EMBEDDING_API_BASE_URL", NVIDIA_INTEGRATE_BASE),
             embedding_api_key=_str("EMBEDDING_API_KEY") or nvidia_key,
             embedding_batch_size=_int("EMBEDDING_BATCH_SIZE", 32),
+            embedding_concurrency=_int("EMBEDDING_CONCURRENCY", 2),
+            local_embedding_batch_size=_int("LOCAL_EMBEDDING_BATCH_SIZE", 64),
+            local_embedding_max_tokens=_int("LOCAL_EMBEDDING_MAX_TOKENS", 256),
             rerank_provider=rerank_provider,
             rerank_model=rerank_model,
             rerank_url=_str("RERANK_API_URL", NVIDIA_RERANK_URL),

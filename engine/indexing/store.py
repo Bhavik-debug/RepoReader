@@ -103,6 +103,32 @@ class RepoStore:
     def write_source(self, repo_id: str, rel_path: str, text: str) -> None:
         _atomic_write(self._source_path(repo_id, rel_path), text)
 
+    def stage_source(self, repo_id: str, rel_path: str, text: str) -> None:
+        """Write a new/changed file to staging; it only replaces the live copy in commit_staged_sources()."""
+        base = (self.repo_dir(repo_id) / "staging").resolve()
+        target = (base / rel_path).resolve()
+        if base not in target.parents:
+            raise PermissionError("Path escapes repository storage.")
+        _atomic_write(target, text)
+
+    def commit_staged_sources(self, repo_id: str) -> int:
+        staging = self.repo_dir(repo_id) / "staging"
+        if not staging.exists():
+            return 0
+        n = 0
+        for src in staging.rglob("*"):
+            if src.is_file():
+                rel = src.relative_to(staging).as_posix()
+                dst = self._source_path(repo_id, rel)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(src, dst)
+                n += 1
+        shutil.rmtree(staging, ignore_errors=True)
+        return n
+
+    def discard_staged_sources(self, repo_id: str) -> None:
+        shutil.rmtree(self.repo_dir(repo_id) / "staging", ignore_errors=True)
+
     def delete_source(self, repo_id: str, rel_path: str) -> None:
         p = self._source_path(repo_id, rel_path)
         if p.exists():

@@ -125,3 +125,10 @@ def test_cross_repo_isolation(sample_repo, tmp_path, settings, store, vstore):
     res = r.retrieve("userA_repo", "settle_payment other tenant code")
     assert all(c["repo_id"] == "userA_repo" for c in res.ranked)
     assert all(c["file_path"] != "src/secret_project.py" for c in res.ranked)
+
+
+def test_vectors_from_other_embedding_settings_are_never_compared(indexed, settings, store, vstore):
+    other = FakeEmbedder(dim=128, model_id="different-settings")   # same dimension, different vector space
+    res = HybridRetriever(settings, store, vstore, other, reranker=None).retrieve("repo1", "settle_payment ledger")
+    assert "embedding_settings_changed_sync_required" in res.debug["degraded"]
+    assert "vector_hits" not in res.debug and res.context        # lexical retrieval still answers

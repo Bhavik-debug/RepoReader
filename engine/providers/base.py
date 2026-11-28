@@ -65,6 +65,9 @@ def classify_http_error(resp: httpx.Response, provider: str) -> ProviderError:
     if status == 429:
         return ProviderError("rate_limited", f"{provider} rate limit reached. Try again shortly.", status,
                              _retry_after_seconds(resp))
+    if status == 422 and "content safety" in resp.text.lower():
+        # NVIDIA hosted endpoints screen inputs and reject the whole request; observed on ordinary source code.
+        return ProviderError("content_filtered", f"{provider} rejected the input (content safety screening).", status)
     if status in (400, 413, 422):
         # Do not echo the provider body verbatim: it can include the request (i.e. repository code).
         return ProviderError("bad_request", f"{provider} rejected the request (HTTP {status}).", status)
