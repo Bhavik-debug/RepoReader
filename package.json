@@ -4,7 +4,7 @@
   "private": true,
   "description": "RepoReader - one-command local runner for the React frontend, Express backend and Python RAG engine",
   "scripts": {
-    "setup": "npm install --prefix backend && npm install --prefix frontend && cd engine && python -m venv venv && venv\\Scripts\\python -m pip install -r requirements.txt",
+    "setup": "npm install --prefix backend && npm install --prefix frontend && cd engine && python -m venv venv && venv\\Scripts\\python -m pip install -r requirements-dev.txt",
     "db": "docker compose up -d",
     "dev": "npm run db && node scripts/free-ports.js && concurrently -k -n engine,backend,frontend -c magenta,green,cyan \"npm run dev:engine\" \"npm run dev:backend\" \"npm run dev:frontend\"",
     "stop": "node scripts/free-ports.js",
@@ -12,7 +12,15 @@
     "dev:backend": "cd backend && node server.js",
     "dev:frontend": "cd frontend && npx vite",
     "health": "node scripts/health.js",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "test": "npm run test:engine && npm run test:backend && npm run test:frontend",
+    "test:engine": "cd engine && venv\\Scripts\\python -m pytest tests -q -p no:anyio",
+    "test:backend": "npm test --prefix backend",
+    "test:frontend": "npm test --prefix frontend",
+    "lint": "cd engine && venv\\Scripts\\ruff check .",
+    "build": "npm run build --prefix frontend",
+    "eval": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,ast_vector_rerank,hybrid_local_rerank,hybrid_nvidia_rerank --name latest",
+    "eval:answers": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,hybrid_nvidia_rerank --answers --judge --name answers_latest"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
