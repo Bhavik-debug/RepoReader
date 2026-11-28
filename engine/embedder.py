@@ -12,7 +12,7 @@ class HFEmbedder:
     Generates embeddings locally using Hugging Face transformers.
     Optionally queries an OpenAI-compatible API if configured.
     """
-    
+
     _tokenizer = None
     _model = None
 
@@ -21,9 +21,20 @@ class HFEmbedder:
         if cls._tokenizer is None or cls._model is None:
             model_id = os.getenv("HF_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
             logger.info(f"Loading local Hugging Face model '{model_id}'...")
-            cls._tokenizer = AutoTokenizer.from_pretrained(model_id) #Downloads/loads tokenizer.
-            cls._model = AutoModel.from_pretrained(model_id) #Downloads/loads the model.
+            # Cache first: once downloaded, startup must not depend on huggingface.co being reachable
+            # (otherwise a flaky connection adds minutes of retries before the engine is ready).
+            try:
+                cls._tokenizer = AutoTokenizer.from_pretrained(model_id, local_files_only=True)
+                cls._model = AutoModel.from_pretrained(model_id, local_files_only=True)
+            except Exception:
+                logger.info(f"'{model_id}' not in the local cache yet, downloading from Hugging Face...")
+                cls._tokenizer = AutoTokenizer.from_pretrained(model_id) #Downloads/loads tokenizer.
+                cls._model = AutoModel.from_pretrained(model_id) #Downloads/loads the model.
             cls._model.eval() #Puts the model in evaluation mode.
+
+    @classmethod
+    def is_loaded(cls) -> bool:
+        return cls._model is not None
 
     @staticmethod
     def mean_pooling(model_output, attention_mask):
@@ -36,12 +47,12 @@ class HFEmbedder:
     def embed_batch(cls, texts: list) -> list:
         if not texts:
             return []
-            
+
         # 1. Try OpenAI-compatible Embedding API if EMBEDDING_MODEL is configured in env
         api_key = os.getenv("LLM_API_KEY")
         base_url = os.getenv("LLM_API_BASE_URL")
         emb_model = os.getenv("EMBEDDING_MODEL")
-        
+
         if api_key and emb_model:
             try:
                 logger.info(f"Generating embeddings via OpenAI-compatible API using model '{emb_model}'...")
@@ -59,7 +70,7 @@ class HFEmbedder:
         # 2. Fallback: Local Hugging Face Model
         try:
             cls._initialize_model()
-            
+
             # Tokenize sentences
             encoded_input = cls._tokenizer(texts, padding=True, truncation=True, return_tensors='pt')
 
@@ -72,17 +83,13 @@ class HFEmbedder:
 
             # Normalize embeddings
             sentence_embeddings = F.normalize(sentence_embeddings, p=2, dim=1)
-            
+
             return sentence_embeddings.tolist()
         except Exception as e:
+            # Fail loudly: indexing zero-vectors would "succeed" and then return garbage at query time.
             logger.error(f"Failed to generate local embeddings: {e}")
-            
-        # Hard fallback to zeros if everything fails, to prevent pipeline crash
-        logger.error("All embedding integrations failed. Returning blank vector fallback.")
-        # Default to 384 dimensions
-        return [[0.0] * 384 for _ in texts]
+            raise RuntimeError(f"Embedding model failed: {e}") from e
 
     @classmethod
     def embed_text(cls, text: str) -> list:
-        embeddings = cls.embed_batch([text])
-        return embeddings[0] if embeddings else [0.0] * 384
+        return cls.embed_batch([text])[0]

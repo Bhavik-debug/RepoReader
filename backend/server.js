@@ -25,9 +25,23 @@ app.use(express.json());
 
 // Database Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/reporeader';
-mongoose.connect(MONGODB_URI)
-  .then(() => console.log('Successfully connected to MongoDB.'))
-  .catch((err) => console.error('MongoDB connection error:', err));
+mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+  .then(() => console.log(`Successfully connected to MongoDB at ${MONGODB_URI.replace(/\/\/.*@/, '//****@')}`))
+  .catch((err) => console.error('MongoDB connection error (is Docker/Mongo running? see README Troubleshooting):', err.message));
+
+// --- Health check: reports Mongo + Python engine status so a broken setup is obvious before the demo ---
+app.get('/health', async (req, res) => {
+  const mongoState = ['disconnected', 'connected', 'connecting', 'disconnecting'][mongoose.connection.readyState] || 'unknown';
+  let engine = { reachable: false };
+  try {
+    const r = await axios.get(`${PYTHON_ENGINE_URL}/health`, { timeout: 5000 });
+    engine = { reachable: true, ...r.data };
+  } catch (err) {
+    engine = { reachable: false, error: err.message, url: PYTHON_ENGINE_URL };
+  }
+  const ok = mongoState === 'connected' && engine.reachable && engine.status === 'ok';
+  res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', mongo: mongoState, engine });
+});
 
 // Middleware to authenticate requests via custom x-user-id header
 async function requireAuth(req, res, next) {
@@ -44,8 +58,8 @@ async function requireAuth(req, res, next) {
     req.user = user;
     next();
   } catch (err) {
-    console.error('Auth middleware error:', err);
-    res.status(500).json({ error: 'Internal server error during authentication' });
+    console.error('Auth middleware error:', err.message);
+    res.status(500).json({ error: 'Database unavailable. Is MongoDB running? (docker compose up -d)' });
   }
 }
 
@@ -118,6 +132,25 @@ function parseGithubUrl(url) {
   return { owner, repo };
 }
 
+// An INDEXING record older than this is treated as orphaned (engine crashed/restarted mid-index) and may be retried.
+const STALE_INDEXING_MS = 10 * 60 * 1000;
+const isStaleIndexing = (repo) => !repo.indexingStartedAt || (Date.now() - new Date(repo.indexingStartedAt).getTime()) > STALE_INDEXING_MS;
+
+// The engine runs indexing as an in-process background task, so anything still INDEXING when the stack
+// starts can never complete. Mark it FAILED so the UI offers a Retry instead of spinning forever.
+// (If the engine is in fact still working, its READY callback overrides this.)
+mongoose.connection.once('open', async () => {
+  try {
+    const r = await Repository.updateMany(
+      { status: 'INDEXING' },
+      { $set: { status: 'FAILED', errorMessage: 'Indexing was interrupted by a server restart. Click Retry to index again.' } }
+    );
+    if (r.modifiedCount) console.log(`Marked ${r.modifiedCount} interrupted indexing job(s) as FAILED.`);
+  } catch (err) {
+    console.error('Failed to clean up interrupted indexing jobs:', err.message);
+  }
+});
+
 app.post('/api/repos/index', requireAuth, async (req, res) => {
   const { repoUrl, githubToken } = req.body;
   if (!repoUrl) {
@@ -138,12 +171,18 @@ app.post('/api/repos/index', requireAuth, async (req, res) => {
     let repository = await Repository.findOne({ repoId, userId: req.user._id });
 
     if (repository) {
-      // If repository exists and is already ready or indexing, return it
-      if (repository.status === 'READY' || repository.status === 'INDEXING') {
+      // Already indexed: nothing to do. Still indexing (and not stale): return the in-progress record.
+      if (repository.status === 'READY') {
         return res.json(repository);
       }
-      // If FAILED, reset status to INDEXING to try again
+      if (repository.status === 'INDEXING' && !isStaleIndexing(repository)) {
+        return res.json(repository);
+      }
+      // FAILED (or INDEXING for so long the engine must have died): reset and try again
       repository.status = 'INDEXING';
+      repository.errorMessage = undefined;
+      repository.repoUrl = repoUrl;
+      repository.indexingStartedAt = new Date();
       await repository.save();
     } else {
       repository = new Repository({
@@ -152,7 +191,8 @@ app.post('/api/repos/index', requireAuth, async (req, res) => {
         owner,
         name: repo,
         userId: req.user._id,
-        status: 'INDEXING'
+        status: 'INDEXING',
+        indexingStartedAt: new Date()
       });
       await repository.save();
     }
@@ -167,7 +207,8 @@ app.post('/api/repos/index', requireAuth, async (req, res) => {
       console.error(`Python indexing initiation failed for ${repoId}:`, err.message);
       // Fail gracefully or update DB
       repository.status = 'FAILED';
-      repository.save();
+      repository.errorMessage = err.response?.data?.detail || `AI engine unreachable at ${PYTHON_ENGINE_URL}. Is it running?`;
+      repository.save().catch((e) => console.error('Failed to record engine error:', e.message));
     });
 
     res.json(repository);
@@ -201,9 +242,9 @@ app.get('/api/repos/:repoId', requireAuth, async (req, res) => {
 // Webhook Callback for Python Engine to report indexing completion/failure
 app.post('/api/repos/:repoId/callback', async (req, res) => {
   const { repoId } = req.params;
-  const { status } = req.body;
+  const { status, error, chunkCount } = req.body;
 
-  console.log(`Received callback from Python for repo: ${repoId} with status: ${status}`);
+  console.log(`Received callback from Python for repo: ${repoId} with status: ${status}${error ? ` (${error})` : ''}${chunkCount ? ` (${chunkCount} chunks)` : ''}`);
 
   try {
     const repo = await Repository.findOne({ repoId });
@@ -212,8 +253,10 @@ app.post('/api/repos/:repoId/callback', async (req, res) => {
     }
 
     repo.status = status === 'READY' ? 'READY' : 'FAILED';
+    repo.errorMessage = status === 'READY' ? undefined : (error || 'Indexing failed in the AI engine.');
     if (status === 'READY') {
       repo.indexedAt = new Date();
+      repo.chunkCount = chunkCount || undefined;
     }
     await repo.save();
 
@@ -237,6 +280,9 @@ app.post('/api/chats', requireAuth, async (req, res) => {
     const repo = await Repository.findOne({ repoId, userId: req.user._id });
     if (!repo) {
       return res.status(403).json({ error: 'Access denied to repository' });
+    }
+    if (repo.status !== 'READY') {
+      return res.status(409).json({ error: 'Repository is not indexed yet' });
     }
 
     const sessionId = uuidv4();
@@ -297,6 +343,30 @@ app.delete('/api/chats/:sessionId', requireAuth, async (req, res) => {
 });
 
 // Streaming Chat API (SSE)
+const MAX_HISTORY_MESSAGES = 10;
+
+// Persist one Q&A turn atomically ($push) so fast follow-up requests never overwrite each other,
+// and give the session a title from its first question.
+async function appendTurn(sessionId, userId, question, answerText, citations) {
+  await ChatSession.updateOne(
+    { sessionId, userId },
+    {
+      $push: {
+        messages: {
+          $each: [
+            { role: 'user', content: question },
+            { role: 'assistant', content: answerText || '\u274c No response generated.', citations }
+          ]
+        }
+      }
+    }
+  );
+  await ChatSession.updateOne(
+    { sessionId, userId, title: 'New Chat Session' },
+    { $set: { title: question.slice(0, 30) + (question.length > 30 ? '...' : '') } }
+  );
+}
+
 app.post('/api/chats/:sessionId/query', requireAuth, async (req, res) => {
   const { sessionId } = req.params;
   const { question } = req.body;
@@ -318,11 +388,12 @@ app.post('/api/chats/:sessionId/query', requireAuth, async (req, res) => {
       'Connection': 'keep-alive'
     });
 
-    // Get chat history excluding current query (only matching roles for LLM)
-    const chatHistory = session.messages.map(m => ({
-      role: m.role,
-      content: m.content
-    }));
+    // Conversation history for the LLM: the last few turns only (keeps the prompt bounded), and skip
+    // assistant turns that were errors so a failed call is not "remembered" as an answer.
+    const chatHistory = session.messages
+      .filter(m => m.role === 'user' || (m.content && !m.content.startsWith('\u274c')))
+      .slice(-MAX_HISTORY_MESSAGES)
+      .map(m => ({ role: m.role, content: m.content }));
 
     // Call Python FastAPI SSE stream
     console.log(`Piping RAG query stream for session: ${sessionId}...`);
@@ -371,30 +442,15 @@ app.post('/api/chats/:sessionId/query', requireAuth, async (req, res) => {
     });
 
     pythonResponse.data.on('end', async () => {
-      res.end();
-
-      // Append messages to the DB session asynchronously
+      // Save BEFORE closing the response: the browser refreshes the session the moment the stream ends,
+      // and the next question's history is read from Mongo, so the save must already be visible.
       try {
-        session.messages.push({
-          role: 'user',
-          content: question
-        });
-        session.messages.push({
-          role: 'assistant',
-          content: answerText || "❌ No response generated.",
-          citations: citations
-        });
-
-        // Auto-update chat session title if it was default
-        if (session.title === 'New Chat Session' && session.messages.length <= 2) {
-          session.title = question.slice(0, 30) + (question.length > 30 ? '...' : '');
-        }
-
-        await session.save();
+        await appendTurn(sessionId, req.user._id, question, answerText, citations);
         console.log(`Saved dialogue history to MongoDB for session ${sessionId}.`);
       } catch (saveErr) {
         console.error('Failed to append messages to history in Mongo:', saveErr);
       }
+      res.end();
     });
 
     pythonResponse.data.on('error', (err) => {
@@ -405,12 +461,31 @@ app.post('/api/chats/:sessionId/query', requireAuth, async (req, res) => {
 
   } catch (err) {
     console.error('SSE Query proxy error:', err.message);
-    res.write(`data: ${JSON.stringify({ type: 'error', error: 'Failed to process RAG request' })}\n\n`);
+    // Python raised an HTTPException (e.g. 404 "no index"): read its JSON detail from the error stream
+    let message = `AI engine unreachable at ${PYTHON_ENGINE_URL}. Is it running?`;
+    if (err.response && err.response.data) {
+      try {
+        let body = '';
+        for await (const chunk of err.response.data) body += chunk.toString();
+        message = JSON.parse(body).detail || message;
+      } catch (e) {
+        message = `AI engine returned HTTP ${err.response.status}`;
+      }
+    }
+    res.write(`data: ${JSON.stringify({ type: 'error', error: message })}\n\n`);
     res.end();
   }
 });
 
 // Start Server
-app.listen(PORT, () => {
-  console.log(`Node.js Express backend running on port ${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`Node.js Express backend running on port ${PORT} (AI engine expected at ${PYTHON_ENGINE_URL})`);
+});
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. A previous backend is probably still running: run \`npm run stop\` from the project root, or change PORT in .env.`);
+  } else {
+    console.error('Backend failed to start:', err.message);
+  }
+  process.exit(1);
 });

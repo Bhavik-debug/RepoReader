@@ -23,16 +23,41 @@ class QdrantManager:
             logger.info(f"Connecting to Qdrant cluster at {self.host}")
             self.client = QdrantClient(
                 url=self.host,
-                api_key=self.api_key if self.api_key else None
+                api_key=self.api_key if self.api_key else None,
+                timeout=30
             )
 
-    def init_collection(self, collection_name: str, vector_size: int = 384):
+    def health(self):
+        """Returns (ok, message). Cheap connectivity probe used by /health and at startup."""
+        try:
+            n = len(self.client.get_collections().collections)
+            return True, f"connected to {self.host or ':memory:'} ({n} collections)"
+        except Exception as e:
+            return False, f"unreachable at {self.host or ':memory:'}: {type(e).__name__}"
+
+    def collection_exists(self, collection_name: str) -> bool:
+        collection_name = self.clean_collection_name(collection_name)
+        try:
+            return bool(self.client.collection_exists(collection_name))
+        except Exception:
+            try:
+                self.client.get_collection(collection_name)
+                return True
+            except Exception:
+                return False
+
+    def init_collection(self, collection_name: str, vector_size: int = 384, fresh: bool = False):
         """
         Creates a collection if it does not exist.
+        fresh=True drops any existing collection first (used when (re)indexing so old chunks are not kept).
         Default vector_size is 384 (all-MiniLM-L6-v2 output dimension).
         """
         # Clean collection name (Qdrant collection name cannot contain spaces or special chars)
         collection_name = self.clean_collection_name(collection_name) #Makes collection name valid.
+
+        if fresh and self.collection_exists(collection_name):
+            logger.info(f"Dropping existing Qdrant collection '{collection_name}' before re-indexing.")
+            self.client.delete_collection(collection_name)
 
         try:
             exists = self.client.collection_exists(collection_name)

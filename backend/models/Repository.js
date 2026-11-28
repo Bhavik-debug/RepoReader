@@ -31,6 +31,16 @@ const RepositorySchema = new mongoose.Schema({
   indexedAt: {
     type: Date
   },
+  // When the current indexing attempt started; used to detect orphaned INDEXING records
+  indexingStartedAt: {
+    type: Date
+  },
+  errorMessage: {
+    type: String
+  },
+  chunkCount: {
+    type: Number
+  },
   createdAt: {
     type: Date,
     default: Date.now

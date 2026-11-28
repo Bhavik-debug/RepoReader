@@ -1,0 +1,20 @@
+{
+  "name": "reporeader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RepoReader - one-command local runner for the React frontend, Express backend and Python RAG engine",
+  "scripts": {
+    "setup": "npm install --prefix backend && npm install --prefix frontend && cd engine && python -m venv venv && venv\\Scripts\\python -m pip install -r requirements.txt",
+    "db": "docker compose up -d",
+    "dev": "npm run db && node scripts/free-ports.js && concurrently -k -n engine,backend,frontend -c magenta,green,cyan \"npm run dev:engine\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "stop": "node scripts/free-ports.js",
+    "dev:engine": "cd engine && venv\\Scripts\\python main.py",
+    "dev:backend": "cd backend && node server.js",
+    "dev:frontend": "cd frontend && npx vite",
+    "health": "node scripts/health.js",
+    "smoke": "node scripts/smoke.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

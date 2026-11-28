@@ -1,22 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  GitBranch, 
-  Send, 
-  Terminal, 
-  Plus, 
-  Loader2, 
-  CheckCircle, 
-  XCircle, 
-  Search, 
-  Key, 
-  LogOut, 
-  User as UserIcon, 
-  FileText, 
+import {
+  GitBranch,
+  Send,
+  Terminal,
+  Plus,
+  Loader2,
+  CheckCircle,
+  XCircle,
+  Search,
+  Key,
+  LogOut,
+  User as UserIcon,
+  FileText,
   ChevronRight,
   BookOpen,
   X,
-  Trash2
+  Trash2,
+  RotateCcw
 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 function App() {
   // Auth States
@@ -51,6 +53,13 @@ function App() {
 
   // Refs
   const chatBottomRef = useRef(null);
+  // Latest repos/activeRepo for the polling interval (avoids re-creating the interval on every state change)
+  const reposRef = useRef(repos);
+  const activeRepoRef = useRef(activeRepo);
+  useEffect(() => { reposRef.current = repos; }, [repos]);
+  useEffect(() => { activeRepoRef.current = activeRepo; }, [activeRepo]);
+  // Prevents two "New Chat Session"s being created when fetchSessions() runs twice in a row
+  const creatingSessionRef = useRef(false);
 
   // Fetch Repositories list
   const fetchRepos = async () => {
@@ -64,32 +73,34 @@ function App() {
       if (res.ok) {
         const data = await res.json();
         setRepos(data);
-        
-        // If there's an active repo, refresh its state
-        if (activeRepo) {
-          const updated = data.find(r => r.repoId === activeRepo.repoId);
-          if (updated && updated.status !== activeRepo.status) {
-            setActiveRepo(updated);
-          }
-        }
+
+        // If there's an active repo, refresh it only when something visible changed
+        // (a new object here re-runs the "active repo changed" effect below)
+        setActiveRepo(prev => {
+          if (!prev) return prev;
+          const updated = data.find(r => r.repoId === prev.repoId);
+          if (!updated) return prev;
+          const changed = updated.status !== prev.status || updated.errorMessage !== prev.errorMessage || updated.chunkCount !== prev.chunkCount;
+          return changed ? updated : prev;
+        });
       }
     } catch (err) {
       console.error("Failed to fetch repositories:", err);
     }
   };
 
-  // Poll for repository status changes (every 5 seconds) if any repo is INDEXING
+  // Load repos on login and poll (every 3 s) while any repo is INDEXING
   useEffect(() => {
     if (!user) return;
     fetchRepos();
     const interval = setInterval(() => {
-      const anyIndexing = repos.some(r => r.status === 'INDEXING');
-      if (anyIndexing || activeRepo?.status === 'INDEXING') {
+      const anyIndexing = reposRef.current.some(r => r.status === 'INDEXING') || activeRepoRef.current?.status === 'INDEXING';
+      if (anyIndexing) {
         fetchRepos();
       }
-    }, 5000);
+    }, 3000);
     return () => clearInterval(interval);
-  }, [repos, activeRepo, user]);
+  }, [user]);
 
   // Fetch chat sessions when active repository changes
   useEffect(() => {
@@ -103,7 +114,8 @@ function App() {
     }
   }, [activeRepo]);
 
-  const fetchSessions = async () => {
+  // selectLatest=false only refreshes the sidebar list (titles) without switching the open chat
+  const fetchSessions = async ({ selectLatest = true } = {}) => {
     if (!activeRepo || !user) return;
     try {
       const res = await fetch(`/api/chats/repo/${activeRepo.repoId}`, {
@@ -114,12 +126,16 @@ function App() {
       if (res.ok) {
         const data = await res.json();
         setSessions(data);
+        if (!selectLatest) return;
         if (data.length > 0) {
           // Load the latest session
           fetchSessionDetails(data[0].sessionId);
-        } else {
-          // If no sessions, automatically create one
+        } else if (activeRepo.status === 'READY') {
+          // No sessions yet for an indexed repo: create the first one
+          setCurrentSession(null);
           handleNewChat();
+        } else {
+          setCurrentSession(null);
         }
       }
     } catch (err) {
@@ -170,7 +186,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: usernameInput, password: passwordInput })
       });
-      
+
       const data = await res.json();
       if (!res.ok) {
         setAuthError(data.error || 'Authentication failed');
@@ -213,9 +229,15 @@ function App() {
         }
       });
       if (res.ok) {
-        setSessions(prev => prev.filter(s => s.sessionId !== sessionId));
+        const remaining = sessions.filter(s => s.sessionId !== sessionId);
+        setSessions(remaining);
         if (currentSession?.sessionId === sessionId) {
           setCurrentSession(null);
+          if (remaining.length > 0) {
+            fetchSessionDetails(remaining[0].sessionId);
+          } else {
+            handleNewChat();
+          }
         }
       } else {
         const data = await res.json();
@@ -227,59 +249,73 @@ function App() {
     }
   };
 
-  // Index New Codebase
-  const handleIndexRepo = async (e) => {
-    e.preventDefault();
-    setIndexingError('');
-    if (!repoUrlInput) {
-      setIndexingError('Repository URL is required');
-      return;
-    }
+  // Ask the backend to index (or re-index after a failure) a repository; returns true on success
+  const submitIndexRequest = async (repoUrl, githubToken) => {
     if (!user) {
       setIndexingError('You must be logged in to index a codebase');
-      return;
+      return false;
     }
-
+    setIndexingError('');
     setIsIndexingSubmitting(true);
     try {
       const res = await fetch('/api/repos/index', {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'x-user-id': user.id
         },
-        body: JSON.stringify({ 
-          repoUrl: repoUrlInput, 
-          githubToken: githubTokenInput || undefined 
+        body: JSON.stringify({
+          repoUrl,
+          githubToken: githubToken || undefined
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
         setIndexingError(data.error || 'Indexing failed');
-        setIsIndexingSubmitting(false);
-        return;
+        return false;
       }
 
       // Add to repository list and set active
       setRepos(prev => [data, ...prev.filter(r => r.repoId !== data.repoId)]);
       setActiveRepo(data);
-      setRepoUrlInput('');
-      setGithubTokenInput('');
+      return true;
     } catch (err) {
       setIndexingError('Connection failed');
+      return false;
     } finally {
       setIsIndexingSubmitting(false);
     }
   };
 
+  // Index New Codebase
+  const handleIndexRepo = async (e) => {
+    e.preventDefault();
+    if (!repoUrlInput.trim()) {
+      setIndexingError('Repository URL is required');
+      return;
+    }
+    const ok = await submitIndexRequest(repoUrlInput.trim(), githubTokenInput);
+    if (ok) {
+      setRepoUrlInput('');
+      setGithubTokenInput('');
+    }
+  };
+
+  // Retry a failed ingestion with the same URL (token from the form, if one was typed)
+  const handleRetryIndex = () => {
+    if (!activeRepo) return;
+    submitIndexRequest(activeRepo.repoUrl, githubTokenInput);
+  };
+
   // Start a new chat session for active repository
   const handleNewChat = async () => {
-    if (!activeRepo || !user) return;
+    if (!activeRepo || !user || activeRepo.status !== 'READY' || creatingSessionRef.current) return;
+    creatingSessionRef.current = true;
     try {
       const res = await fetch('/api/chats', {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'x-user-id': user.id
         },
@@ -288,7 +324,7 @@ function App() {
           title: 'New Chat Session'
         })
       });
-      
+
       if (res.ok) {
         const newSession = await res.json();
         setSessions(prev => [newSession, ...prev]);
@@ -296,6 +332,8 @@ function App() {
       }
     } catch (err) {
       console.error("Failed to create new chat session:", err);
+    } finally {
+      creatingSessionRef.current = false;
     }
   };
 
@@ -310,14 +348,14 @@ function App() {
 
     // 1. Add user message locally
     const userMsg = { role: 'user', content: question, createdAt: new Date() };
-    
+
     // Create placeholders for streaming message
-    const placeholderAssistantMsg = { 
-      role: 'assistant', 
-      content: '', 
-      citations: [], 
+    const placeholderAssistantMsg = {
+      role: 'assistant',
+      content: '',
+      citations: [],
       createdAt: new Date(),
-      isStreaming: true 
+      isStreaming: true
     };
 
     setCurrentSession(prev => ({
@@ -329,7 +367,7 @@ function App() {
     try {
       const response = await fetch(`/api/chats/${currentSession.sessionId}/query`, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'x-user-id': user.id
         },
@@ -342,7 +380,7 @@ function App() {
 
       // 2. Read SSE stream chunks
       const reader = response.body.getReader();
-      const decoder = new TextDecoder('utf-8');
+      const decoder = new TextDecoder('utf-8'); //Streams don't send normal strings. They send bytes
       let buffer = '';
 
       let answerContent = '';
@@ -354,16 +392,24 @@ function App() {
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
-        
+
         // Save the last potentially incomplete line back to the buffer
         buffer = lines.pop();
 
         for (const line of lines) {
           const trimmed = line.trim();
           if (trimmed.startsWith('data: ')) {
+            // Parse separately so a real server-sent error is not swallowed by the "ignore bad JSON" catch below
+            let data;
             try {
-              const data = JSON.parse(trimmed.slice(6));
-              
+              data = JSON.parse(trimmed.slice(6));
+            } catch (err) {
+              continue; // Ignore incomplete json parsing errors
+            }
+            if (data.type === 'error') {
+              throw new Error(data.error);
+            }
+            try {
               if (data.type === 'citations') {
                 citationsList = data.citations;
                 setCurrentSession(prev => {
@@ -385,13 +431,12 @@ function App() {
                   return { ...prev, messages: updatedMessages };
                 });
                 scrollToBottom();
-              } else if (data.type === 'error') {
-                throw new Error(data.error);
               } else if (data.type === 'done') {
                 // Done event
               }
+              // 'reasoning' events (LLM thinking mode) are intentionally not rendered
             } catch (err) {
-              // Ignore incomplete json parsing errors
+              // Ignore rendering hiccups for a single event
             }
           }
         }
@@ -406,7 +451,7 @@ function App() {
         }
         return { ...prev, messages: updatedMessages };
       });
-      
+
       // Update session title locally in sessions sidebar list if it's the first message
       setSessions(prev => prev.map(s => {
         if (s.sessionId === currentSession.sessionId && s.title === 'New Chat Session') {
@@ -428,49 +473,34 @@ function App() {
       });
     } finally {
       setIsStreaming(false);
-      fetchSessions(); // Refresh list to get updated titles
+      fetchSessions({ selectLatest: false }); // Refresh sidebar titles without switching chats
     }
   };
 
   // Open the citation code block viewer drawer
-  const handleOpenCitation = async (citation) => {
-    // We need to fetch the specific message's full matching raw content
-    // Fortunately, when python indexed it, the payload is retrieved.
-    // Wait! In the first SSE packet, we sent: { index, file_path, file_name, start_line, end_line }
-    // Let's modify our server query SSE stream to also return the `raw_code_content` inside citations!
-    // But since the citation list is stored locally on the assistant message, let's see if the code content is present.
-    // Let's modify Node.js/Python endpoint to include `raw_code_content` in citations array!
-    // Let's inspect: Yes! In main.py:
-    // we return citations array. We can add "raw_code_content": match["raw_code_content"] in citations!
-    // Let's verify: Yes, in Python:
-    // citations.append({ "index": i, "file_path": match["file_path"], "file_name": match["file_name"], ... })
-    // If we add "raw_code_content": match["raw_code_content"] to citations list, we have the raw code right on the frontend!
-    // Let's check: Yes! We can modify the Python code to add `raw_code_content` to the citation payload so the client can display it!
-    // Let's see: Is `raw_code_content` already included? No, in my main.py write:
-    // citations.append({ "index": i, "file_path": match["file_path"], "file_name": match["file_name"], "start_line": ..., "end_line": ... })
-    // Let's update `main.py` to also include `raw_code_content` in the citation!
-    // We can do that shortly. Let's make the drawer display the citation code context.
+  // Open the citation code block viewer drawer (citations carry raw_code_content from the engine)
+  const handleOpenCitation = (citation) => {
     setDrawerCitation(citation);
   };
 
-  const filteredRepos = repos.filter(r => 
-    r.name.toLowerCase().includes(repoSearchQuery.toLowerCase()) || 
+  const filteredRepos = repos.filter(r =>
+    r.name.toLowerCase().includes(repoSearchQuery.toLowerCase()) ||
     r.owner.toLowerCase().includes(repoSearchQuery.toLowerCase())
   );
 
   return (
     <div className="app-container">
-      
+
       {/* 1. LEFT SIDEBAR */}
       <div className="sidebar">
-        
+
         <div className="sidebar-header">
           <Terminal className="logo-icon" size={24} />
           <span className="logo-text">RepoReader</span>
         </div>
 
         <div className="sidebar-content">
-          
+
           {/* User Auth Info panel */}
           {!user ? (
             <div className="auth-panel">
@@ -478,17 +508,17 @@ function App() {
                 {authMode === 'login' ? 'Developer Login' : 'Developer Signup'}
               </div>
               <form className="auth-form" onSubmit={handleAuth}>
-                <input 
-                  type="text" 
-                  className="input-field" 
-                  placeholder="Username" 
+                <input
+                  type="text"
+                  className="input-field"
+                  placeholder="Username"
                   value={usernameInput}
                   onChange={(e) => setUsernameInput(e.target.value)}
                 />
-                <input 
-                  type="password" 
-                  className="input-field" 
-                  placeholder="Password" 
+                <input
+                  type="password"
+                  className="input-field"
+                  placeholder="Password"
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                 />
@@ -500,7 +530,7 @@ function App() {
                 <span style={{ color: 'var(--text-muted)' }}>
                   {authMode === 'login' ? "New developer?" : "Already have an account?"}
                 </span>
-                <span 
+                <span
                   style={{ color: 'var(--primary)', cursor: 'pointer', fontWeight: 600 }}
                   onClick={() => {
                     setAuthMode(authMode === 'login' ? 'register' : 'login');
@@ -531,17 +561,17 @@ function App() {
           <div className="auth-panel">
             <div className="auth-title">Index New Codebase</div>
             <form className="auth-form" onSubmit={handleIndexRepo}>
-              <input 
-                type="text" 
-                className="input-field" 
-                placeholder="https://github.com/owner/repo" 
+              <input
+                type="text"
+                className="input-field"
+                placeholder="https://github.com/owner/repo"
                 value={repoUrlInput}
                 onChange={(e) => setRepoUrlInput(e.target.value)}
               />
-              <input 
-                type="password" 
-                className="input-field" 
-                placeholder="GitHub PAT (Optional)" 
+              <input
+                type="password"
+                className="input-field"
+                placeholder="GitHub PAT (Optional)"
                 value={githubTokenInput}
                 onChange={(e) => setGithubTokenInput(e.target.value)}
               />
@@ -561,8 +591,8 @@ function App() {
           <div>
             <div className="section-title">
               <span>Codebases</span>
-              <Search 
-                size={14} 
+              <Search
+                size={14}
                 style={{ color: showRepoSearch ? 'var(--primary)' : 'var(--text-secondary)', cursor: 'pointer' }}
                 onClick={() => {
                   setShowRepoSearch(!showRepoSearch);
@@ -584,7 +614,7 @@ function App() {
                 />
               </div>
             )}
-            
+
             {filteredRepos.length === 0 ? (
               <div style={{ color: 'var(--text-muted)', fontSize: '0.85rem', textAlign: 'center', padding: '12px 0' }}>
                 {repos.length === 0 ? 'No repositories indexed yet.' : 'No matching repositories.'}
@@ -592,14 +622,14 @@ function App() {
             ) : (
               <div className="repo-list">
                 {filteredRepos.map((r) => (
-                  <div 
-                    key={r.repoId} 
+                  <div
+                    key={r.repoId}
                     className={`repo-card ${activeRepo?.repoId === r.repoId ? 'active' : ''}`}
                     onClick={() => setActiveRepo(r)}
                   >
                     <div className="repo-name">{r.name}</div>
                     <div className="repo-owner">{r.owner}</div>
-                    
+
                     {r.status === 'INDEXING' && (
                       <span className="status-badge status-indexing">
                         <Loader2 className="animate-spin" size={10} /> Indexing
@@ -620,7 +650,7 @@ function App() {
               </div>
             )}
           </div>
-          
+
           {/* Active Chats sessions list if repo active */}
           {activeRepo && (
             <div>
@@ -632,7 +662,7 @@ function App() {
               </div>
               <div className="repo-list" style={{ marginTop: 8 }}>
                 {sessions.map(s => (
-                  <div 
+                  <div
                     key={s.sessionId}
                     className={`repo-card ${currentSession?.sessionId === s.sessionId ? 'active' : ''}`}
                     onClick={() => fetchSessionDetails(s.sessionId)}
@@ -678,7 +708,7 @@ function App() {
 
       {/* 2. CHAT WORKSPACE AREA */}
       <div className="chat-area">
-        
+
         {/* Workspace Header */}
         <div className="chat-header">
           {activeRepo ? (
@@ -693,7 +723,9 @@ function App() {
                     <Loader2 className="animate-spin" size={12} /> Indexing codebase...
                   </span>
                 ) : activeRepo.status === 'READY' ? (
-                  <span style={{ color: 'var(--success)' }}>🟢 Ingestion Completed</span>
+                  <span style={{ color: 'var(--success)' }}>
+                    🟢 Ingestion Completed{activeRepo.chunkCount ? ` · ${activeRepo.chunkCount} chunks` : ''}
+                  </span>
                 ) : (
                   <span style={{ color: 'var(--danger)' }}>🔴 Ingestion Failed</span>
                 )}
@@ -714,7 +746,7 @@ function App() {
               <Terminal className="welcome-icon" />
               <h1 className="welcome-title">Begin Technical Onboarding</h1>
               <p className="welcome-text">
-                RepoReader downloads repositories from GitHub, chunks your codebases semantically, indices them into Qdrant Cloud cluster, and allows you to chat in real-time with file citations.
+                RepoReader downloads repositories from GitHub, chunks your codebases semantically, indexes them into a local Qdrant vector database, and lets you chat in real-time with file citations.
               </p>
             </div>
           ) : activeRepo.status === 'INDEXING' ? (
@@ -730,8 +762,17 @@ function App() {
               <XCircle className="welcome-icon" style={{ color: 'var(--danger)' }} />
               <h1 className="welcome-title">Ingestion Failed</h1>
               <p className="welcome-text" style={{ color: 'var(--danger)' }}>
-                We encountered an error index-processing this codebase. Make sure the repository URL is public, or provide a valid GitHub Personal Access Token.
+                {activeRepo.errorMessage || 'We encountered an error index-processing this codebase. Make sure the repository URL is public, or provide a valid GitHub Personal Access Token.'}
               </p>
+              <button
+                className="btn-primary"
+                onClick={handleRetryIndex}
+                disabled={isIndexingSubmitting}
+                style={{ margin: '8px auto 0', width: 'auto', padding: '8px 20px' }}
+              >
+                {isIndexingSubmitting ? <Loader2 className="animate-spin" size={16} /> : <RotateCcw size={16} />}
+                Retry Indexing
+              </button>
             </div>
           ) : currentSession?.messages.length === 0 ? (
             <div className="chat-welcome">
@@ -740,27 +781,21 @@ function App() {
                 🟢 Codebase Indexed!
               </h1>
               <p className="welcome-text">
-                The AI/Math processing engine has successfully vectorized this codebase into the Qdrant cluster. Ask me anything about this repository's functions, routes, database schemas, or flows.
+                The AI/Math processing engine has successfully vectorized this codebase into Qdrant. Ask me anything about this repository's functions, routes, database schemas, or flows.
               </p>
             </div>
           ) : (
             currentSession?.messages.map((m, idx) => (
               <div key={idx} className={`message-row ${m.role === 'user' ? 'user' : 'assistant'}`}>
                 <div className="message-bubble">
-                  {/* Handle line breaks or code formats inside bubble */}
-                  {m.content.split('\n\n').map((para, pIdx) => {
-                    // Very simple codeblock matching for display
-                    if (para.startsWith('```') && para.endsWith('```')) {
-                      const lines = para.split('\n');
-                      const code = lines.slice(1, -1).join('\n');
-                      return (
-                        <pre key={pIdx}>
-                          <code>{code}</code>
-                        </pre>
-                      );
-                    }
-                    return <p key={pIdx}>{para}</p>;
-                  })}
+                  {/* Assistant answers are Markdown (headings, lists, code blocks); user messages are plain text */}
+                  {m.role === 'assistant' ? (
+                    <div className="markdown-body">
+                      <ReactMarkdown>{m.content}</ReactMarkdown>
+                    </div>
+                  ) : (
+                    m.content.split('\n').map((line, lIdx) => <p key={lIdx}>{line}</p>)
+                  )}
 
                   {/* Render citations tag if assistant */}
                   {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
@@ -771,8 +806,8 @@ function App() {
                       </div>
                       <div className="citations-list">
                         {m.citations.map((cit, cIdx) => (
-                          <div 
-                            key={cIdx} 
+                          <div
+                            key={cIdx}
                             className="citation-tag"
                             onClick={() => handleOpenCitation(cit)}
                           >
@@ -783,7 +818,7 @@ function App() {
                       </div>
                     </div>
                   )}
-                  
+
                   {m.isStreaming && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', marginLeft: 8 }}>
                       <Loader2 className="animate-spin" size={14} style={{ color: 'var(--primary)' }} />
@@ -801,7 +836,7 @@ function App() {
           <div className="chat-input-container">
             <form onSubmit={handleQuerySubmit}>
               <div className="chat-input-wrapper">
-                <textarea 
+                <textarea
                   className="chat-textarea"
                   placeholder="Ask a technical question about this codebase..."
                   value={questionInput}
@@ -814,8 +849,8 @@ function App() {
                   }}
                   disabled={isStreaming}
                 />
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   className="chat-send-btn"
                   disabled={!questionInput.trim() || isStreaming}
                 >
@@ -847,11 +882,11 @@ function App() {
               </button>
             </div>
             <div className="modal-content">
-              <pre style={{ 
-                fontFamily: 'var(--font-mono)', 
-                background: '#06070a', 
-                padding: 16, 
-                borderRadius: 8, 
+              <pre style={{
+                fontFamily: 'var(--font-mono)',
+                background: '#06070a',
+                padding: 16,
+                borderRadius: 8,
                 overflowX: 'auto',
                 border: '1px solid var(--border-color)',
                 color: '#e2e8f0',
@@ -880,23 +915,23 @@ function App() {
               Are you sure you want to delete this chat session? This action cannot be undone.
             </div>
             <div className="confirm-modal-actions">
-              <button 
-                className="btn-secondary" 
+              <button
+                className="btn-secondary"
                 onClick={() => setDeleteConfirmation(null)}
                 style={{ padding: '6px 12px', fontSize: '0.8rem' }}
               >
                 Cancel
               </button>
-              <button 
-                className="btn-primary" 
+              <button
+                className="btn-primary"
                 onClick={() => {
                   executeDeleteChat(deleteConfirmation);
                   setDeleteConfirmation(null);
                 }}
-                style={{ 
-                  padding: '6px 12px', 
-                  fontSize: '0.8rem', 
-                  background: 'var(--danger)', 
+                style={{
+                  padding: '6px 12px',
+                  fontSize: '0.8rem',
+                  background: 'var(--danger)',
                   borderColor: 'var(--danger)',
                   color: 'white'
                 }}
