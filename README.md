@@ -1,262 +1,224 @@
 # RepoReader
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](#)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#)
-[![Stars](https://img.shields.io/badge/stars-%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-yellow.svg)](#)
+Ask questions about a GitHub repository and get answers that cite the exact files and lines they are based on,
+plus an architecture map and change-impact analysis built from the parsed code.
 
-> **A local-first, zero-overhead Codebase RAG DevTool.** Index repositories locally, calculate high-performance embeddings on your machine, and chat with your codebase using state-of-the-art LLM reasoning with exact file citations.
+RepoReader is a retrieval-augmented generation (RAG) system specialised for source code:
+
+- **Code-aware indexing**: Python is parsed with `ast`, JavaScript/JSX/TypeScript/TSX with tree-sitter, and the
+  code is chunked along functions, classes, methods, React components and Express route registrations, with
+  symbol and line metadata. Other languages fall back to line windows.
+- **Hybrid retrieval**: dense vectors + code-aware BM25 + exact symbol/path matches, fused with Reciprocal Rank
+  Fusion, then a bounded reranking step (local cross-encoder or NVIDIA `nemotron-3.5-rerank-8b`).
+- **Grounded answers**: the model may cite only numbered sources (`[S2]`). The backend builds every citation from
+  verified chunk metadata (the path exists in the index, the line range is in bounds, and the content hash matches
+  those exact lines), flags invalid markers and unindexed paths, and supports an explicit "insufficient context"
+  abstention.
+- **Evaluation**: a reproducible harness with 57 hand-labelled questions over 4 pinned repositories measures
+  Recall@K, Precision@K, MRR, nDCG, context recall, citation validity, faithfulness (automated judge) and
+  abstention, against the frozen pre-upgrade baseline.
+- **Security**: JWT sessions, per-user ownership on every route, an authenticated internal engine, SSRF-safe
+  downloads, zip-slip and zip-bomb protection, secret filtering and redaction before anything is stored or sent
+  to a model, prompt-injection mitigations, and rate limits.
+
+> **Privacy:** with `ALLOW_HOSTED_INFERENCE=true`, each question and the snippets retrieved for it (after secret
+> redaction) are sent to NVIDIA's hosted API, and with `EMBEDDING_PROVIDER=nvidia` so are all indexed chunks.
+> RepoReader is **not** fully local in that mode. With `ALLOW_HOSTED_INFERENCE=false` (the default), hosted
+> models are refused at startup and no repository content leaves the machine. Use a local LLM (e.g. Ollama) with
+> local embeddings and reranking.
 
 ---
 
-## 🎯 Local Interview Demo
+## Architecture
 
-Everything below runs on your own machine using **only free resources**: local MongoDB + Qdrant (Docker),
-local Hugging Face embeddings + reranker (CPU), and NVIDIA's free `build.nvidia.com` API for the LLM
-(free API credits, no credit card; or swap in a fully local Ollama model — see *Environment Variables*).
+```
+ Browser (React/Vite)                     Express API (:5000)                      AI engine (FastAPI, 127.0.0.1:8000)
+ ───────────────────                      ─────────────────────                    ─────────────────────────────────
+ Ask / Architecture / Impact  ── JWT ──▶  auth, ownership, rate limits   ── X-Engine-Key ──▶ indexing jobs, retrieval,
+ Source viewer (exact lines)  ◀─ SSE ───  chat history (MongoDB)         ◀── SSE ────────── grounded generation,
+                                          engine proxy routes            ◀── callbacks ──── graph / impact / files
+                                                                                                │
+                                         ┌──────────────────────────────────────────────────────┼───────────────────┐
+                                         ▼                         ▼                            ▼                   ▼
+                                  Qdrant (vectors,          engine/data/repos/<id>     NVIDIA NIM (optional)   local models
+                                  1 collection per          manifest · graph ·          chat · embed · rerank   MiniLM embed +
+                                  repo × embed model)       chunks · redacted sources                          cross-encoder
+```
 
-### Requirements
+### Indexing flow (`POST /api/repos/index`, `POST /api/repos/:id/sync`)
 
-| Tool | Version used | Purpose |
-|------|-------------|---------|
-| Node.js | 20+ (tested on 24) | Express backend, Vite frontend, runner scripts |
-| Python | 3.11 or 3.12 (tested on 3.12; **not** 3.14) | FastAPI AI engine |
-| Docker Desktop | any recent | MongoDB + Qdrant containers |
-| Git | any | only to clone this repo |
-| NVIDIA API key | free at https://build.nvidia.com | LLM answers (`nvapi-...`) |
+1. Express validates the URL (`https://github.com/<owner>/<repo>[/tree/<ref>]` only), stores the repo as INDEXING
+   and calls the engine with the shared key.
+2. The engine job (one bounded worker, one job per repo at a time) downloads the archive from an allow-listed GitHub
+   host (redirects re-checked), extracts with size/count/path checks, and walks the tree.
+3. **Filter**: dependency and build directories, binaries, minified bundles, lockfiles, README/changelog prose, and
+   sensitive files (`.env*`, keys, certificates, credential files) are skipped.
+4. **Redact**: hardcoded secrets (AWS/GitHub/NVIDIA/OpenAI/Stripe/Slack keys, JWTs, private-key blocks, URL
+   passwords, `password = "…"` style literals) are replaced in place. Line numbers are preserved.
+5. **Parse + chunk** (`engine/indexing/`): symbols, imports, calls, HTTP routes, DB models, HTTP client calls and entry
+   points are extracted. Chunks follow structure, and every chunk is exactly lines `[start, end]` of the file.
+6. **Incremental**: files are diffed by SHA-256 against the last manifest. Only added/changed files are re-embedded;
+   vectors of changed/removed files are deleted by path. Point ids are deterministic, so retries never duplicate.
+   Changing the embedding model rebuilds into a **new** collection, and the old one is dropped only after success.
+7. Progress (`downloading → parsing → embedding n/N → storing`) is posted to Express and shown in the UI.
 
-Internet is needed for: downloading the GitHub repo you index, and the LLM call. Embeddings/reranking/vector search are local.
+### Question flow (`POST /api/chats/:sessionId/query`)
 
-### Setup (once)
+1. Express checks session ownership, question length (≤ 2,000 chars) and the per-user rate limit, then relays an SSE
+   stream from the engine. If the browser disconnects, the engine/LLM call is aborted.
+2. **Retrieve**: query embedding → Qdrant (filtered by `repo_id`) ∥ BM25 ∥ exact symbol/path matches → RRF →
+   top 30 reranked → context selection under a chunk/char/per-file budget. Short referential follow-ups ("what calls
+   it?") are expanded with the previous question.
+3. **Verify** each context chunk against the stored source (path in manifest, line bounds, content hash).
+4. **Generate** with sources wrapped as untrusted `<source id="S1" path=… lines=…>` blocks. The primary model streams.
+   If it fails before the first token, the fallback model answers and the UI says so.
+5. **Validate** the answer: markers → citations, invalid markers, unindexed path mentions, uncited answers,
+   abstention. SSE events: `retrieval`, `citations`, `provider`, `token`…, `validation`, `done` | `error`.
+
+### Architecture map and impact analysis
+
+Both are computed from the parsed structure, with no LLM involvement:
+
+- **Architecture**: module graph (static import edges plus HTTP-call→route edges matched by URL pattern), entry
+  points, API routes with their callers, data models, and a per-file inspector (symbols, imports, importers, outgoing
+  calls). Clicking anything opens the exact source lines.
+- **Impact**: for a symbol, route or file, it lists direct dependents (static imports, matched API callers,
+  same-file uses), possibly affected code (transitive importers, name matches), API consumers, models and tests,
+  each labelled `static`, `route match` or `name match`, with a list of limitations. It is a static analysis aid,
+  not a guarantee.
+
+---
+
+## Models and providers
+
+| Role | Default | Alternatives (env) |
+|---|---|---|
+| Answer generation | `nvidia/nemotron-3.5-super-vl-120b-a12b` at `https://integrate.api.nvidia.com/v1` (`/chat/completions`, streaming) | any OpenAI-compatible endpoint (`LLM_API_BASE_URL`, `LLM_MODEL`) |
+| Generation fallback | `nvidia/nemotron-3.5-lightning-30b-a3b` (same endpoint) | another provider, e.g. Ollama (`LLM_FALLBACK_*`) |
+| Embeddings | local `sentence-transformers/all-MiniLM-L6-v2` (384-d, CPU) | `EMBEDDING_PROVIDER=nvidia` → `nvidia/nemotron-3.5-embed-1b` at `/v1/embeddings` (2048-d, `input_type` = `passage` for chunks, `query` for questions) |
+| Reranking | local `cross-encoder/ms-marco-MiniLM-L-6-v2` | `RERANK_PROVIDER=nvidia` → `nvidia/nemotron-3.5-rerank-8b` at `https://ai.api.nvidia.com/v1/retrieval/nvidia/nemotron-3.5-rerank-8b/reranking` (falls back to the local cross-encoder) |
+| Eval judge | `nvidia/nemotron-3-ultra-550b-a55b` (different from the generator) | `JUDGE_MODEL` |
+
+All NVIDIA calls are server-side (`engine/providers/`). Each call has connect/read timeouts and bounded retries with
+exponential backoff and jitter on 429/5xx/timeouts, honouring `Retry-After` up to 20 s. Auth and 4xx errors are
+never retried. A circuit breaker skips a failing primary for 60 s. Malformed responses, empty streams and
+wrong-length embedding responses raise typed errors, and provider error bodies are never echoed (they can contain
+the request). `GET /health?probe=true` reports configuration and live reachability without exposing keys.
+
+**NVIDIA content screening.** The hosted embedding endpoint rejects a whole batch (HTTP 422, *"input rejected by
+content safety screening"*) if any input is flagged; this happened on the evaluation repositories. The provider
+bisects the batch to isolate the rejected chunk(s). Those chunks are stored without a vector and stay searchable
+via BM25, and the count is reported (`chunksWithoutVector`) instead of failing the whole index.
+
+Free NVIDIA endpoints are rate-limited and may change or be withdrawn. The fallback model and the local
+embedding/rerank defaults keep the app usable when they are.
+
+---
+
+## Setup
+
+Requirements: Node 20+ (tested on 24), Python 3.11/3.12 (tested on 3.12), Docker Desktop, and an NVIDIA API key from
+https://build.nvidia.com if hosted inference is enabled.
 
 ```bash
-git clone https://github.com/Bhavik-debug/RepoReader.git
-cd RepoReader
-
-# 1. Root .env (all three services read THIS file)
-cp .env.example .env         # then put your NVIDIA key in LLM_API_KEY
-
-# 2. Install everything (backend + frontend npm deps, Python venv + requirements)
+git clone https://github.com/Bhavik-debug/RepoReader.git && cd RepoReader
+cp .env.example .env        # set NVIDIA_API_KEY, AUTH_SECRET, ENGINE_API_KEY; decide ALLOW_HOSTED_INFERENCE
 npm install
-npm run setup
-#   equivalent, by hand:
-#   npm install --prefix backend && npm install --prefix frontend
-#   cd engine && python -m venv venv && venv\Scripts\python -m pip install -r requirements.txt
+npm run setup               # backend + frontend deps, engine venv + requirements-dev.txt
+npm run dev                 # Docker Mongo/Qdrant, engine, backend, frontend (http://localhost:$FRONTEND_PORT)
+npm run health              # checks every layer incl. live provider reachability
 ```
 
-First engine start downloads two small models into the Hugging Face cache (~90 MB each):
-`sentence-transformers/all-MiniLM-L6-v2` and `cross-encoder/ms-marco-MiniLM-L-6-v2`. Do this **before** the interview.
+The first engine start downloads the two small local models (~90 MB each) into the Hugging Face cache.
 
-### Environment Variables (root `.env`)
+### Environment variables
 
-| Variable | Local demo value | Notes |
-|----------|------------------|-------|
-| `PORT` | `5000` | Express backend port |
-| `MONGODB_URI` | `mongodb://localhost:27017/reporeader` | Docker Mongo (an Atlas free-tier URI also works) |
-| `PYTHON_PORT` / `PYTHON_ENGINE_URL` | `8000` / `http://localhost:8000` | Engine port and where Express finds it (must match) |
-| `BACKEND_URL` | `http://localhost:5000` | Where the engine sends the "indexing done" callback |
-| `QDRANT_HOST` / `QDRANT_API_KEY` | `http://localhost:6333` / empty | Docker Qdrant. `:memory:` = no Docker, index lost on restart |
-| `HF_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Local, 384-dim |
-| `RERANK_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | Local reranker; empty string disables |
-| `RETRIEVAL_CANDIDATES` / `RETRIEVAL_TOP_K` | `25` / `4` | Vector hits fetched → chunks kept after reranking |
-| `LLM_API_BASE_URL` | `https://integrate.api.nvidia.com/v1` | Any OpenAI-compatible endpoint |
-| `LLM_API_KEY` | `nvapi-...` | **never commit this** |
-| `LLM_MODEL` | `nvidia/nemotron-3.5-lightning-30b-a3b` | |
-| `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` | `0.2` / `2048` | |
-| `LLM_ENABLE_THINKING` | `false` | nemotron "thinking" phase; slower, hidden from UI |
-| `LLM_SYSTEM_ROLE_SUPPORTED` | `true` | set `false` for models without a system role |
-| `FRONTEND_PORT` | `3000` | Vite dev server |
-| `GITHUB_TOKEN` | empty | optional; only for private repos / rate limits. An **expired** token breaks public repos too — leave empty if unsure |
+See `.env.example` (it is the documented contract). The essentials:
 
-**Fully offline LLM alternative (Ollama):** install Ollama, run `ollama pull qwen2.5-coder:3b`, then set
-`LLM_API_BASE_URL=http://localhost:11434/v1`, `LLM_API_KEY=ollama`, `LLM_MODEL=qwen2.5-coder:3b`. No code changes needed.
+| Variable | Purpose |
+|---|---|
+| `ALLOW_HOSTED_INFERENCE` | `false` (default) refuses all hosted models; `true` allows NVIDIA calls |
+| `NVIDIA_API_KEY` | key for chat/embeddings/rerank (server-side only) |
+| `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_API_BASE_URL`, `LLM_FALLBACK_API_BASE_URL` | generation models/endpoints |
+| `EMBEDDING_PROVIDER` (`local`/`nvidia`), `EMBEDDING_MODEL` | embedding model; changing it re-indexes into a new collection on the next sync |
+| `RERANK_PROVIDER` (`local`/`nvidia`/`none`), `RERANK_MODEL` | reranker |
+| `RETRIEVAL_TOP_K`, `CONTEXT_MAX_CHARS`, `MAX_CHUNKS_PER_FILE`, `RETRIEVAL_CANDIDATES` | context budget |
+| `AUTH_SECRET` | JWT signing key (required in production; a random per-process key is used in dev) |
+| `ENGINE_API_KEY` | shared secret for backend ↔ engine calls and callbacks |
+| `MONGODB_URI`, `QDRANT_HOST`, `PORT`, `PYTHON_PORT`, `PYTHON_ENGINE_URL`, `BACKEND_URL`, `FRONTEND_PORT` | services |
 
-> If ports 3000 or 8000 are busy on your machine, just change `FRONTEND_PORT`, `PYTHON_PORT` **and** `PYTHON_ENGINE_URL` in `.env`.
+**Upgrading an existing install:** repositories indexed before this version have no structure index. Open them and
+click **Sync** (or Retry) to re-index. Old sessions are signed out once (the `x-user-id` scheme was replaced by JWT),
+and old passwords keep working (they are transparently re-hashed with scrypt at the next login).
 
-### Start
+---
+
+## Tests, lint, build, evaluation
 
 ```bash
-npm run dev
+npm test              # engine (pytest) + backend (node:test, needs local MongoDB) + frontend (node:test)
+npm run lint          # ruff on the engine
+npm run build         # production frontend build
+npm run smoke         # live end-to-end: register → index → 3 questions (incl. one that must abstain)
+npm run eval          # retrieval evaluation (baseline vs. upgraded configs) → eval/results, eval/reports
+npm run eval:answers  # + answer generation and automated judge (uses NVIDIA API quota)
 ```
 
-That runs `docker compose up -d` (Mongo + Qdrant), stops any engine/backend/frontend left over from a previous
-`npm run dev` (so a stale process can never cause `EADDRINUSE`), and then starts, in one terminal with
-colour-coded prefixes: the Python engine, the Express backend and the Vite frontend. Wait until you see
-`[engine] Embedding model loaded and ready.` and `[engine] Qdrant: connected ...` (10–40 s: torch import + model load).
-Models are loaded from the local Hugging Face cache, so after the first run the engine starts without internet.
+The engine tests use a deterministic hashing embedder, in-memory Qdrant and mocked HTTP transports, so they need no
+network. Live NVIDIA behaviour is covered by `npm run smoke`, `npm run health` and the evaluation runs.
 
-`npm run stop` stops the three dev processes (Docker containers keep running; `docker compose down` stops those).
+---
 
-Then open **http://localhost:3000** (or your `FRONTEND_PORT`).
+## Security model
 
-Manual equivalent (three terminals):
+| Threat | Mitigation |
+|---|---|
+| Impersonation / session theft | JWT (HS256, 12 h) signed with `AUTH_SECRET`; `alg: none` and foreign keys are rejected; scrypt password hashes with constant-time comparison; legacy PBKDF2 hashes are migrated on login |
+| Cross-user data access | every repo/chat/file/graph/impact route resolves the repo by `(repoId, userId)` and returns 404 otherwise; Qdrant searches are filtered by `repo_id` and results are re-checked; one collection per repo |
+| Direct engine access | engine binds to 127.0.0.1, requires `X-Engine-Key` (constant-time compare), has no CORS, and disables API docs; indexing callbacks to Express require the same secret |
+| SSRF / internal network access | strict GitHub URL grammar on both tiers; requests only go to an allow-list of GitHub hosts over HTTPS; redirects are followed manually and re-validated; `Authorization` is dropped on cross-host redirects |
+| Malicious archives | size limits on download and extraction, a file-count limit, compression-ratio (zip bomb) check, path traversal rejection, symlinks never materialised, minified/binary files skipped |
+| Arbitrary file read | the source viewer serves only paths listed in the index manifest, resolved inside the repo's storage directory |
+| Secret leakage | sensitive files are never indexed; secrets in code are redacted before storage, embedding and prompting (and re-redacted when building prompts); keys never reach the frontend, logs or API responses |
+| Prompt injection from repo content | sources are delimited, forged delimiters are neutralised, and the system prompt marks them as untrusted data; the model cannot create citations, since all citation metadata is backend-generated and validated |
+| Abuse / cost | per-IP and per-user rate limits (auth, indexing, questions); body size limit; question length limit; bounded retries; LLM calls aborted on client disconnect |
 
-```bash
-docker compose up -d
-# Terminal 1
-cd engine && venv\Scripts\python main.py
-# Terminal 2
-cd backend && node server.js
-# Terminal 3
-cd frontend && npx vite
-```
+Known gaps: the JWT is kept in `sessionStorage` (readable by XSS; an httpOnly cookie plus CSRF protection would be
+stronger); rate limits are in-memory (single instance); secret redaction is pattern-based and cannot be complete;
+prompt-injection defences reduce risk but cannot eliminate it.
 
-### Verify before the interview
+---
 
-```bash
-npm run health    # checks Qdrant, engine (embeddings+reranker), backend (Mongo), frontend, and the LLM key
-npm run smoke     # full pipeline without the browser: index expressjs/cors and ask 3 questions over SSE
-```
-
-### Test in the UI
-
-1. **Register** any username/password (stored in local Mongo), then **Login**.
-2. Paste `https://github.com/expressjs/cors` → **Ingest Codebase**. Status goes INDEXING → READY in ~5 s (33 chunks). A `.../tree/<branch>` URL indexes that branch.
-3. Ask:
-   - *How does this library decide whether a request origin is allowed? Which function handles it?* → cites `lib/index.js` (`isOriginAllowed`)
-   - *What happens on a preflight OPTIONS request, and what does the preflightContinue option do?* → cites `lib/index.js` + `test/test.js`
-   - *What does the test suite check regarding the credentials option?* → cites `test/test.js`
-4. Click a citation chip to open the exact code lines in the side drawer.
-
-Other small repos that index in seconds: `https://github.com/sindresorhus/p-limit`, `https://github.com/tj/commander.js` (bigger, ~1 min).
-
-### Architecture (local)
+## Project layout
 
 ```
-React (Vite :3000)  --/api proxy-->  Express (:5000)  ------>  MongoDB (Docker :27017)
-                                         |                       users, repos, chat history
-                                         | /index-repo, /chat/query (SSE)
-                                         v
-                              Python FastAPI engine (:8000)
-                                |            |             |
-                     GitHub zipball   all-MiniLM-L6-v2   Qdrant (Docker :6333)
-                     -> chunker       384-d embeddings   1 collection per repo/user
-                                             |
-                                 top-25 by cosine -> cross-encoder rerank -> top-4
-                                             |
-                                             v
-                          OpenAI-compatible LLM (NVIDIA nemotron, or Ollama)
-                                    streamed tokens + citations
+engine/
+  config.py                 env-driven settings (+ public, key-free view for /health)
+  providers/                base.py (errors, retries, breaker, policy) · llm.py · embeddings.py · rerank.py
+  indexing/                 file_filter · redact · parsers (ast / tree-sitter) · chunker · graph · store · pipeline
+  retrieval/                lexical (BM25 + exact) · fusion (RRF, context selection) · retriever
+  answer/                   prompt (untrusted sources) · citations (validation)
+  evaluation/               run · metrics · judge · pipelines (frozen baseline) · new_pipelines · report · fixtures
+  main.py                   FastAPI service · vector_db.py · downloader.py
+  tests/                    pytest suite
+backend/   app.js (routes) · server.js (boot) · lib/{auth,security,engine}.js · models/ · test/
+frontend/  src/App.jsx · src/components/* · src/lib/{api,sse,answer,graphLayout}.js · test/
+eval/      fixtures.json · dataset/questions.json · results/*.json · reports/*.md
+docs/      BASELINE.md (pre-upgrade state) · EVALUATION.md (results and analysis)
 ```
 
-### Troubleshooting
+---
+
+## Troubleshooting
 
 | Symptom | Fix |
-|---------|-----|
-| Engine/frontend process disappears, or Windows says low memory | The engine needs ~1.5 GB RAM (torch + 2 models). Stop other Docker projects first: `docker stop $(docker ps -q)` then `docker compose up -d` here, and close spare browser tabs. Check with `npm run health`. |
-| `npm run health` says Qdrant/Mongo down | Docker Desktop not running → start it, then `docker compose up -d` |
-| Engine exits with `ModuleNotFoundError` | venv not created with Python 3.11/3.12 → `cd engine && py -3.12 -m venv venv && venv\Scripts\python -m pip install -r requirements.txt` |
-| Engine stuck at "Loading local Hugging Face model" | first run downloads ~90 MB; needs internet once |
-| Frontend: "Database unavailable" | Mongo container down (see first row) |
-| Repo shows **Ingestion Failed** | The reason is shown in the chat panel with a **Retry Indexing** button: "not found" = wrong URL/branch or private repo (private needs a valid `GITHUB_TOKEN`); "Could not reach github.com" = no internet/DNS at that moment (the engine already retried 3×) — reconnect and click Retry; "rate limit" = only hits the private-repo API fallback, public repos use the unlimited archive URL; expired token → leave `GITHUB_TOKEN` empty. |
-| Repo stuck on **Indexing** | The engine was restarted mid-index. Restarting the backend marks it failed automatically; otherwise it becomes retryable after 10 min — click Retry. |
-| Chat shows `❌ Error: LLM model ... is not available` | model retired/renamed at the provider → pick another in `LLM_MODEL` (check https://build.nvidia.com) |
-| Chat shows `❌ Error: LLM provider rejected the API key` | `LLM_API_KEY` wrong/expired |
-| Chat shows `... rate limit reached` | free tier throttled → wait a few seconds and resend |
-| Chat shows `This repository has no vector index` | Qdrant data was wiped (e.g. `:memory:` mode + engine restart) → index the repo again |
-| `EADDRINUSE` / "Port … is already in use" | `npm run dev` frees ports held by a previous run of *this* project automatically. If it reports the port is used by another program, change `FRONTEND_PORT` / `PORT` / `PYTHON_PORT`+`PYTHON_ENGINE_URL` in `.env` |
-| `npm run health` says LLM API timed out but everything else is OK | Internet/provider unreachable at that moment (the local stack is fine). Retry, or switch to Ollama (see *Environment Variables*). |
-| Answers are slow to start | NVIDIA free tier latency varies (2–10 s to first token is normal); switch to Ollama for fully local |
-
----
-
-## 📖 Project Overview & The "Why"
-
-Onboarding to a large, unfamiliar codebase is one of the most time-consuming bottlenecks in modern software engineering. Traditional approaches involve hours of manual code tracing, parsing complex dependency graphs, and reading outdated documentation.
-
-**RepoReader** solves this by providing a RAG (Retrieval-Augmented Generation) DevTool. Developers paste any public GitHub repository URL, and the system instantly clones the codebase, filters out non-code noise, partitions code files into semantic chunks, and vectorizes them locally. The user is then provided with a premium chat interface to interact with the codebase, query architectural decisions, trace function executions, and generate new, context-aware features with precise source file citations.
-
----
-
-## 🏗️ System Architecture
-
-Below is the execution flow and component interaction topology of RepoReader:
-
-```
-             ┌────────────────────────────────────────────────────────┐
-             │                   React.js Frontend                    │
-             └──────────────────────────┬─────────────────────────────┘
-                                        │
-                         HTTP Requests  │  SSE (Server-Sent Events)
-                         & user context │  Dialogue / Citations
-                                        ▼
-             ┌────────────────────────────────────────────────────────┐
-             │                Node.js Express Gateway                 │
-             └──────────────────────────┬─────────────────────────────┘
-                                        │
-                       Database Queries │  FastAPI Proxy Requests
-                       (Auth & Sessions)│  & RAG Pipeline Trigger
-                                        ▼
-                 ┌──────────────────────────────────────────────┐
-                 │                   MongoDB                    │
-                 │        (User, Session & Chat History)        │
-                 └──────────────────────────────────────────────┘
-                                        │
-                                        │ Forwarding Requests
-                                        ▼
-             ┌────────────────────────────────────────────────────────┐
-             │               Python FastAPI AI Engine                 │
-             └──────┬───────────────────┬──────────────────────┬──────┘
-                    │                   │                      │
-       Download ZIP │                   │ HF Embedder          │ Semantic
-       from GitHub  │                   │ (all-MiniLM-L6-v2)   │ Search
-                    ▼                   ▼                      ▼
-             ┌──────────────┐    ┌──────────────┐      ┌──────────────┐
-             │  GitHub API  │    │ 384-d Vector │      │ Local Qdrant │
-             │  (Downloader)│    │ Calculation  │      │ Vector DB    │
-             └──────────────┘    └──────────────┘      └──────┬───────┘
-                                                              │
-                                        top-25 cosine hits    │
-                                     cross-encoder rerank     │
-                                     -> top-4 + prompt build  │
-                                                              ▼
-             ┌────────────────────────────────────────────────────────┐
-             │        OpenAI-compatible LLM (NVIDIA build.nvidia.com  │
-             │   nvidia/nemotron-3.5-lightning-30b-a3b, or local Ollama)│
-             └────────────────────────────────────────────────────────┘
-```
-
----
-
-## ⚡ Core Features
-
-- 🔒 **Multi-Tenant User Isolation**: Strict security partitioning. Codebases, Qdrant vectors, and chat history are scoped dynamically to the authenticated user's ID.
-- 🚀 **Local Embedding Generation**: Utilizes Hugging Face's `all-MiniLM-L6-v2` locally to construct 384-dimensional vector representations without sending code to third-party embedding APIs.
-- ⚡ **Asynchronous Ingestion Pipeline**: Code bases are downloaded and vectorized in the background, utilizing Python background workers to ensure the application remains highly responsive.
-- 📂 **Exact File Citations**: Answers returned by the assistant reference the precise files, start/end lines, and matching code context, which can be viewed directly in the application's side drawer.
-- 🎯 **Two-stage retrieval**: top-25 nearest chunks by cosine similarity, re-scored by a local cross-encoder (`ms-marco-MiniLM-L-6-v2`) so implementation files outrank chatty test files.
-- 🤖 **Streaming answers with citations**: any OpenAI-compatible LLM (default: NVIDIA `nemotron-3.5-lightning-30b-a3b` on the free build.nvidia.com tier; or a local Ollama model) streamed token-by-token over SSE.
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React.js (Vite), react-markdown for answers, Lucide Icons, Custom Premium Glassmorphic CSS Styling.
-- **Backend Gateway**: Node.js, Express.js, Mongoose.
-- **AI Microservice**: Python 3.12, FastAPI, Uvicorn, Pydantic, HTTPX.
-- **Databases**: MongoDB (document store), Qdrant (vector search engine).
-- **Machine Learning**: Hugging Face Transformers, sentence-transformers (cross-encoder reranker), PyTorch.
-- **Infrastructure**: Docker Compose for MongoDB & Qdrant; `concurrently` one-command dev runner.
-
----
-
-## 🚀 Setup & Environment Variables
-
-See **Local Interview Demo** at the top of this file (`npm install && npm run setup`, root `.env`, `npm run dev`).
-
----
-
-## 🔄 API Flow
-
-### 📥 Ingestion Flow (`/api/repos/index`)
-1. React Frontend sends a POST request with the repository URL to Express Backend.
-2. Backend validates the URL, creates a user-scoped `repoId` (`{userId}_{owner}_{repo}`), saves a `Repository` record with status `INDEXING`, and triggers the Python AI engine's `/index-repo` endpoint.
-3. Python service immediately returns a `200 Accepted` status and kicks off the indexing pipeline as an asynchronous background task.
-4. Python downloader fetches `github.com/<owner>/<repo>/archive/HEAD.zip` (no API rate limit; falls back to the REST zipball with `GITHUB_TOKEN` for private repos), extracts it to a temporary directory, semantically chunks the files, constructs embeddings, and upserts them to the user-scoped Qdrant collection (`repo_{repoId}`).
-5. Upon completion, Python service sends a status update callback POST to the Express Backend (`/api/repos/:repoId/callback`) which updates the MongoDB status to `READY` (or `FAILED` with a human-readable `errorMessage` shown in the UI).
-
-### 💬 RAG Query Flow (`/api/chats/:sessionId/query`)
-1. User submits a technical query from the chat input.
-2. Express Backend verifies session ownership and proxies the request to the Python service's `/chat/query` endpoint.
-3. Python service embeds the query (MiniLM), fetches the 25 nearest chunks from the user-scoped Qdrant collection, re-scores them with the local cross-encoder and keeps the top 4, constructs the context-augmented prompt, and streams the LLM completion back to Node.js.
-4. Express Backend pipes the SSE stream back to the React client, displaying real-time text completions and references.
+|---|---|
+| `npm run health`: engine `degraded` with a provider error | `ALLOW_HOSTED_INFERENCE=false` while an NVIDIA model is configured, or `NVIDIA_API_KEY` missing; fix `.env` and restart |
+| Chat: "rate limit reached" | the free NVIDIA tier is throttled; the fallback model is tried automatically; wait and resend |
+| Answer says "Answered by fallback model" | the primary model failed or is rate-limited; check `npm run health` |
+| Repo opens with "This repository has no index" | indexed by an older version or the engine data was removed; click **Sync** |
+| Engine prints `Qdrant: unreachable` at startup | Qdrant is still loading collections after a Docker restart; it recovers on its own, or check `docker compose ps` |
+| Windows: `An Application Control policy has blocked this file` (torch/sklearn DLL) | Smart App Control checks new DLLs on first load; run the command again (it passed on retry here) |
+| Indexing failed: "not found on GitHub" | wrong URL/branch, or the repo is private (add a token in the sidebar) |
+| `EADDRINUSE` | `npm run stop`, or change the ports in `.env` |
+| Engine uses too much RAM | the local models need ~1.5 GB; use `EMBEDDING_PROVIDER=nvidia` / `RERANK_PROVIDER=nvidia` to offload |

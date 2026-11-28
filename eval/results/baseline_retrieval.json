@@ -1,0 +1,5623 @@
+{
+  "generated_at": "2026-11-28T09:16:15+00:00",
+  "dataset": "eval\\dataset\\questions.json",
+  "answers": false,
+  "judge": null,
+  "runs": [
+    {
+      "config": "legacy_vector",
+      "describe": {},
+      "timings": {
+        "index_cors_s": 12.52,
+        "index_flask_s": 72.78,
+        "index_itsdangerous_s": 7.7,
+        "index_reporeader_s": 10.59,
+        "retrieve_mean_s": 0.012
+      },
+      "summary": {
+        "n_questions": 57,
+        "n_answerable": 51,
+        "recall@1": 0.5686274509803921,
+        "recall@3": 0.8088235294117647,
+        "recall@5": 0.9313725490196079,
+        "recall@10": 0.9656862745098039,
+        "precision@1": 0.7254901960784313,
+        "precision@3": 0.4052287581699346,
+        "precision@5": 0.2901960784313726,
+        "precision@10": 0.16470588235294117,
+        "ndcg@1": 0.696078431372549,
+        "ndcg@3": 0.7236974021604593,
+        "ndcg@5": 0.7821115596261342,
+        "ndcg@10": 0.8078182418938542,
+        "mrr": 0.7796296296296297,
+        "context_recall": 0.7401960784313726,
+        "symbol_coverage": 0.7209302325581395,
+        "by_category": {
+          "api_flow": {
+            "n": 3,
+            "recall@5": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0
+          },
+          "architecture": {
+            "n": 2,
+            "recall@5": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0
+          },
+          "call_flow": {
+            "n": 2,
+            "recall@5": 0.75,
+            "mrr": 0.35,
+            "context_recall": 0.125
+          },
+          "confusable": {
+            "n": 6,
+            "recall@5": 0.8333333333333334,
+            "mrr": 0.513888888888889,
+            "context_recall": 0.6666666666666666
+          },
+          "db_model": {
+            "n": 3,
+            "recall@5": 1.0,
+            "mrr": 1.0,
+            "context_recall": 0.8333333333333334
+          },
+          "multi_file": {
+            "n": 7,
+            "recall@5": 0.8571428571428571,
+            "mrr": 0.8214285714285714,
+            "context_recall": 0.5714285714285714
+          },
+          "single_file": {
+            "n": 17,
+            "recall@5": 0.9411764705882353,
+            "mrr": 0.8055555555555556,
+            "context_recall": 0.7647058823529411
+          },
+          "symbol_lookup": {
+            "n": 11,
+            "recall@5": 1.0,
+            "mrr": 0.7757575757575758,
+            "context_recall": 0.8181818181818182
+          }
+        }
+      },
+      "questions": [
+        {
+          "id": "rr-auth-01",
+          "repo": "reporeader",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "Where is user authentication implemented?",
+          "expected_files": [
+            "backend/server.js",
+            "backend/models/User.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/User.js",
+              "DEMO.md",
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "frontend/src/index.css",
+              "scripts/smoke.js",
+              "engine/downloader.py",
+              "frontend/src/main.jsx",
+              "engine/main.py"
+            ],
+            "context_files": [
+              "backend/models/User.js",
+              "DEMO.md",
+              "backend/server.js",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/models/User.js:1-38",
+              "DEMO.md:51-75",
+              "backend/server.js:63-112",
+              "frontend/src/App.jsx:505-537"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.7974779478881874,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 0.9119629671334931,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.9119629671334931,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "rr-auth-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are user passwords hashed and verified?",
+          "expected_files": [
+            "backend/models/User.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/User.js",
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "DEMO.md",
+              "frontend/src/index.css",
+              "engine/downloader.py",
+              "engine/main.py",
+              "engine/reranker.py",
+              "engine/embedder.py"
+            ],
+            "context_files": [
+              "backend/models/User.js",
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "backend/models/User.js:1-38",
+              "frontend/src/App.jsx:505-537",
+              "backend/server.js:63-112",
+              "DEMO.md:27-52"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9502344167898356,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9502344167898356,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9502344167898356,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-api-01",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "How does the frontend call the chat query API and read the streamed response?",
+          "expected_files": [
+            "frontend/src/App.jsx",
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "DEMO.md",
+              "scripts/smoke.js",
+              "scripts/health.js",
+              "engine/main.py",
+              "backend/check_db.js"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/server.js:362-404",
+              "backend/server.js:327-371",
+              "frontend/src/App.jsx:320-372",
+              "frontend/src/App.jsx:364-410"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8670870086853021,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8670870086853021,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.9617761342179452,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-api-02",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "Which Express route triggers repository indexing and how does the request reach the Python engine?",
+          "expected_files": [
+            "backend/server.js",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "engine/downloader.py",
+              "DEMO.md",
+              "backend/server.js",
+              "scripts/smoke.js",
+              "package.json",
+              "backend/models/Repository.js",
+              "engine/vector_db.py",
+              "frontend/vite.config.js"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "engine/downloader.py",
+              "DEMO.md",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "engine/main.py:103-139",
+              "engine/downloader.py:67-90",
+              "DEMO.md:51-75",
+              "backend/server.js:175-216"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6131471927654584,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8772153153380493,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8772153153380493,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-api-03",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "How does the AI engine report indexing completion or failure back to the backend?",
+          "expected_files": [
+            "engine/main.py",
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "DEMO.md",
+              "backend/models/Repository.js",
+              "engine/reranker.py",
+              "frontend/src/App.jsx",
+              "engine/vector_db.py",
+              "engine/embedder.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "backend/server.js:175-216",
+              "engine/main.py:189-227",
+              "backend/server.js:104-146",
+              "engine/main.py:217-252"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-db-01",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "What fields does the Repository Mongoose model store?",
+          "expected_files": [
+            "backend/models/Repository.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/Repository.js",
+              "backend/models/ChatSession.js",
+              "backend/models/User.js",
+              "backend/server.js",
+              "backend/check_db.js",
+              "backend/package.json",
+              "DEMO.md",
+              "docker-compose.yml",
+              "engine/downloader.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "backend/models/Repository.js",
+              "backend/models/ChatSession.js",
+              "backend/models/User.js",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "backend/models/Repository.js:1-50",
+              "backend/models/ChatSession.js:1-56",
+              "backend/models/User.js:1-38",
+              "backend/server.js:211-255"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-db-02",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "Where is the ChatSession model used?",
+          "expected_files": [
+            "backend/server.js",
+            "backend/models/ChatSession.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "backend/check_db.js",
+              "frontend/src/index.css",
+              "DEMO.md",
+              "backend/models/ChatSession.js",
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "engine/embedder.py",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "backend/check_db.js",
+              "frontend/src/index.css",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "backend/server.js:362-404",
+              "backend/check_db.js:1-23",
+              "frontend/src/index.css:607-686",
+              "DEMO.md:51-75"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6131471927654584,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8503449055347546,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8503449055347546,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-db-03",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "How are chat messages saved to MongoDB after an answer finishes streaming?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "backend/check_db.js",
+              "backend/models/ChatSession.js",
+              "frontend/src/App.jsx",
+              "scripts/smoke.js",
+              "engine/main.py",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "backend/server.js:436-472",
+              "backend/server.js:397-445",
+              "backend/server.js:362-404",
+              "backend/server.js:327-371"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9502344167898356,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9502344167898356,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9502344167898356,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is a GitHub repository downloaded, and what happens for private repositories?",
+          "expected_files": [
+            "engine/downloader.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/downloader.py",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "frontend/src/main.jsx",
+              "frontend/package.json",
+              "backend/server.js",
+              "engine/Dockerfile",
+              "backend/models/Repository.js",
+              "package.json"
+            ],
+            "context_files": [
+              "engine/downloader.py"
+            ],
+            "context_chunks": [
+              "engine/downloader.py:110-137",
+              "engine/downloader.py:88-112",
+              "engine/downloader.py:67-90",
+              "engine/downloader.py:130-157"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9238850086262381,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9238850086262381,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does the chunker split a file into chunks with line numbers?",
+          "expected_files": [
+            "engine/chunker.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/chunker.py",
+              "engine/main.py",
+              "engine/vector_db.py",
+              "DEMO.md",
+              "engine/requirements.txt",
+              "frontend/index.html",
+              "engine/downloader.py",
+              "scripts/smoke.js",
+              "frontend/src/index.css",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "engine/chunker.py",
+              "engine/main.py",
+              "engine/vector_db.py"
+            ],
+            "context_chunks": [
+              "engine/chunker.py:63-109",
+              "engine/chunker.py:103-137",
+              "engine/main.py:166-194",
+              "engine/vector_db.py:81-122"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Which files and directories are skipped during indexing?",
+          "expected_files": [
+            "engine/chunker.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/chunker.py",
+              "engine/embedder.py",
+              "DEMO.md",
+              "engine/main.py",
+              "backend/server.js",
+              "engine/vector_db.py",
+              "backend/models/Repository.js",
+              "engine/reranker.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "engine/chunker.py",
+              "engine/embedder.py",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/chunker.py:1-35",
+              "engine/chunker.py:32-72",
+              "engine/embedder.py:88-95",
+              "DEMO.md:27-52"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-04",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "Which function generates embeddings and which model does it use?",
+          "expected_files": [
+            "engine/embedder.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/embedder.py",
+              "DEMO.md",
+              "engine/main.py",
+              "engine/reranker.py",
+              "engine/vector_db.py",
+              "frontend/package.json",
+              "scripts/health.js",
+              "frontend/vite.config.js",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "engine/embedder.py",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/embedder.py:59-93",
+              "engine/embedder.py:88-95",
+              "DEMO.md:51-75",
+              "DEMO.md:100-110"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-01",
+          "repo": "reporeader",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How are retrieved chunks reranked before they are sent to the LLM?",
+          "expected_files": [
+            "engine/reranker.py",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "engine/reranker.py",
+              "engine/vector_db.py",
+              "engine/chunker.py",
+              "engine/embedder.py",
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "scripts/smoke.js"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "engine/reranker.py"
+            ],
+            "context_chunks": [
+              "engine/main.py:166-194",
+              "DEMO.md:51-75",
+              "DEMO.md:100-110",
+              "engine/reranker.py:1-40"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9197207891481876,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9197207891481876,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9197207891481876,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does the engine search Qdrant for similar chunks?",
+          "expected_files": [
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/vector_db.py",
+              "engine/main.py",
+              "DEMO.md",
+              "engine/chunker.py",
+              "engine/reranker.py",
+              "engine/downloader.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "engine/vector_db.py",
+              "engine/main.py",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/vector_db.py:113-151",
+              "engine/main.py:166-194",
+              "DEMO.md:51-75",
+              "engine/vector_db.py:81-122"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is a Qdrant collection created or reset before re-indexing?",
+          "expected_files": [
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/vector_db.py",
+              "engine/main.py",
+              "engine/reranker.py",
+              "DEMO.md",
+              "backend/models/Repository.js",
+              "docker-compose.yml",
+              "backend/server.js",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "engine/vector_db.py"
+            ],
+            "context_chunks": [
+              "engine/vector_db.py:56-86",
+              "engine/vector_db.py:28-59",
+              "engine/vector_db.py:113-151",
+              "engine/vector_db.py:81-122"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ops-01",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What does the backend /health endpoint report?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "backend/server.js",
+              "engine/vector_db.py",
+              "scripts/smoke.js",
+              "scripts/health.js",
+              "backend/package.json",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "DEMO.md:71-101",
+              "engine/main.py:217-252",
+              "DEMO.md:51-75",
+              "backend/server.js:467-491"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.5209090851403014,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.5209090851403014,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.6346795032410896,
+            "mrr": 0.3333333333333333,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-ops-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are repositories stuck in INDEXING handled when the backend restarts?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "backend/models/Repository.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "engine/vector_db.py",
+              "package.json",
+              "frontend/vite.config.js",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "backend/models/Repository.js"
+            ],
+            "context_chunks": [
+              "backend/server.js:104-146",
+              "backend/server.js:142-180",
+              "backend/server.js:175-216",
+              "backend/models/Repository.js:1-50"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-fe-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the Vite dev server proxy /api requests to the backend?",
+          "expected_files": [
+            "frontend/vite.config.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/vite.config.js",
+              "DEMO.md",
+              "frontend/package.json",
+              "scripts/smoke.js",
+              "backend/server.js",
+              "frontend/vercel.json",
+              "scripts/free-ports.js",
+              "backend/package.json",
+              "engine/main.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_files": [
+              "frontend/vite.config.js",
+              "DEMO.md",
+              "frontend/package.json",
+              "scripts/smoke.js"
+            ],
+            "context_chunks": [
+              "frontend/vite.config.js:1-26",
+              "DEMO.md:51-75",
+              "frontend/package.json:1-23",
+              "scripts/smoke.js:1-21"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-llm-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is the system prompt for the LLM constructed?",
+          "expected_files": [
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "frontend/src/index.css",
+              "scripts/health.js",
+              "frontend/src/App.jsx",
+              "scripts/free-ports.js"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "frontend/src/index.css"
+            ],
+            "context_chunks": [
+              "engine/main.py:295-311",
+              "DEMO.md:51-75",
+              "DEMO.md:71-101",
+              "frontend/src/index.css:1-58"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-llm-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How are LLM provider errors converted into user-facing messages?",
+          "expected_files": [
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "scripts/health.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/downloader.py",
+              "engine/main.py",
+              "backend/server.js",
+              "engine/embedder.py",
+              "backend/models/ChatSession.js",
+              "engine/vector_db.py"
+            ],
+            "context_files": [
+              "scripts/health.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/downloader.py"
+            ],
+            "context_chunks": [
+              "scripts/health.js:64-77",
+              "DEMO.md:51-75",
+              "frontend/src/App.jsx:432-472",
+              "engine/downloader.py:1-39"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.38685280723454163,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.38685280723454163,
+            "mrr": 0.2,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-fe-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the frontend poll for repository indexing status?",
+          "expected_files": [
+            "frontend/src/App.jsx"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "backend/models/Repository.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/downloader.py",
+              "scripts/smoke.js",
+              "engine/main.py",
+              "engine/chunker.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "backend/models/Repository.js"
+            ],
+            "context_chunks": [
+              "backend/server.js:142-180",
+              "backend/server.js:175-216",
+              "backend/models/Repository.js:1-50",
+              "backend/server.js:104-146"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.43067655807339306,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.43067655807339306,
+            "mrr": 0.25,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-ops-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What does the free-ports script do?",
+          "expected_files": [
+            "scripts/free-ports.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "scripts/free-ports.js",
+              "DEMO.md",
+              "frontend/vite.config.js",
+              "engine/main.py",
+              "engine/Dockerfile",
+              "package.json",
+              "engine/requirements.txt",
+              "backend/server.js",
+              "engine/vector_db.py",
+              "docker-compose.yml"
+            ],
+            "context_files": [
+              "scripts/free-ports.js"
+            ],
+            "context_chunks": [
+              "scripts/free-ports.js:97-104",
+              "scripts/free-ports.js:28-71",
+              "scripts/free-ports.js:1-38",
+              "scripts/free-ports.js:69-102"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8955796649110442,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-01",
+          "repo": "reporeader",
+          "category": "architecture",
+          "answerable": true,
+          "question": "Which files should I inspect to change how source citations are shown to the user?",
+          "expected_files": [
+            "frontend/src/App.jsx",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "DEMO.md",
+              "engine/chunker.py",
+              "frontend/package.json",
+              "frontend/vercel.json",
+              "backend/package.json",
+              "frontend/src/main.jsx",
+              "engine/downloader.py",
+              "backend/models/ChatSession.js"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/main.py:269-295",
+              "frontend/src/App.jsx:790-821",
+              "frontend/src/App.jsx:467-510",
+              "DEMO.md:71-101"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8670870086853021,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.71229144280931,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.7754144564622613,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-02",
+          "repo": "reporeader",
+          "category": "architecture",
+          "answerable": true,
+          "question": "Where are the Docker services for MongoDB and Qdrant defined?",
+          "expected_files": [
+            "docker-compose.yml"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docker-compose.yml",
+              "DEMO.md",
+              "engine/Dockerfile",
+              "package.json",
+              "engine/vector_db.py",
+              "backend/server.js",
+              "backend/package.json",
+              "scripts/free-ports.js",
+              "scripts/health.js",
+              "engine/main.py"
+            ],
+            "context_files": [
+              "docker-compose.yml",
+              "DEMO.md",
+              "engine/Dockerfile"
+            ],
+            "context_chunks": [
+              "docker-compose.yml:1-22",
+              "DEMO.md:110-119",
+              "DEMO.md:1-33",
+              "engine/Dockerfile:1-20"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9238850086262381,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9238850086262381,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-03",
+          "repo": "reporeader",
+          "category": "call_flow",
+          "answerable": true,
+          "question": "What happens after run_indexing_pipeline is called?",
+          "expected_files": [
+            "engine/main.py",
+            "engine/downloader.py",
+            "engine/chunker.py",
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "backend/server.js",
+              "engine/chunker.py",
+              "scripts/free-ports.js",
+              "engine/reranker.py",
+              "engine/embedder.py",
+              "engine/vector_db.py",
+              "backend/models/Repository.js"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "DEMO.md:1-33",
+              "engine/main.py:189-227",
+              "DEMO.md:71-101",
+              "DEMO.md:27-52"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.25,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.41340159247155434,
+            "recall@5": 0.5,
+            "precision@5": 0.6,
+            "ndcg@5": 0.47607649244196387,
+            "recall@10": 0.75,
+            "precision@10": 0.5,
+            "ndcg@10": 0.6115426172680094,
+            "mrr": 0.5,
+            "context_recall": 0.25,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-conf-01",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is the backend's parseGithubUrl function and what does it return?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "backend/server.js",
+              "engine/downloader.py",
+              "frontend/src/index.css",
+              "scripts/smoke.js",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "DEMO.md:51-75",
+              "DEMO.md:71-101",
+              "frontend/src/App.jsx:748-770",
+              "frontend/src/App.jsx:718-749"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.43067655807339306,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.43067655807339306,
+            "mrr": 0.25,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-conf-02",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is parse_github_ref defined and what does it extract?",
+          "expected_files": [
+            "engine/downloader.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/downloader.py",
+              "engine/main.py",
+              "frontend/package.json",
+              "backend/package.json",
+              "frontend/src/main.jsx",
+              "frontend/src/App.jsx",
+              "engine/chunker.py",
+              "package.json",
+              "backend/server.js"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/downloader.py"
+            ],
+            "context_chunks": [
+              "DEMO.md:71-101",
+              "engine/downloader.py:88-112",
+              "engine/downloader.py:110-137",
+              "engine/downloader.py:67-90"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-none-01",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Which function handles Stripe payment settlement?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "frontend/src/index.css",
+              "scripts/smoke.js",
+              "backend/server.js",
+              "engine/main.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "DEMO.md:71-101",
+              "frontend/src/App.jsx:45-81",
+              "DEMO.md:51-75",
+              "frontend/src/App.jsx:403-437"
+            ],
+            "top_score": null
+          }
+        },
+        {
+          "id": "rr-none-02",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Where are the GraphQL resolvers defined?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/vector_db.py",
+              "backend/package.json",
+              "scripts/smoke.js",
+              "pyrightconfig.json",
+              "backend/models/Repository.js",
+              "backend/server.js",
+              "frontend/vite.config.js",
+              "engine/requirements.txt",
+              "engine/main.py"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/vector_db.py"
+            ],
+            "context_chunks": [
+              "DEMO.md:51-75",
+              "DEMO.md:110-119",
+              "engine/vector_db.py:1-34",
+              "DEMO.md:100-110"
+            ],
+            "top_score": null
+          }
+        },
+        {
+          "id": "rr-none-03",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "How does RepoReader send password reset emails?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/User.js",
+              "DEMO.md",
+              "engine/downloader.py",
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "engine/main.py",
+              "frontend/src/index.css"
+            ],
+            "context_files": [
+              "backend/models/User.js",
+              "DEMO.md",
+              "engine/downloader.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/models/User.js:1-38",
+              "DEMO.md:51-75",
+              "engine/downloader.py:1-39",
+              "frontend/src/App.jsx:45-81"
+            ],
+            "top_score": null
+          }
+        },
+        {
+          "id": "itsd-01",
+          "repo": "itsdangerous",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does Signer derive the signing key from the secret key?",
+          "expected_files": [
+            "src/itsdangerous/signer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/signer.py",
+              "docs/signer.rst",
+              "docs/concepts.rst",
+              "tests/test_itsdangerous/test_signer.py",
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/timed.py",
+              "docs/serializer.rst",
+              "docs/timed.rst",
+              "docs/index.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/signer.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/signer.py:82-111",
+              "src/itsdangerous/signer.py:172-209",
+              "src/itsdangerous/signer.py:104-141",
+              "src/itsdangerous/signer.py:43-86"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-02",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "Which code checks that a timestamped signature has not expired, and what is raised when it has?",
+          "expected_files": [
+            "src/itsdangerous/timed.py",
+            "src/itsdangerous/exc.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/timed.rst",
+              "src/itsdangerous/timed.py",
+              "src/itsdangerous/exc.py",
+              "docs/signer.rst",
+              "CHANGES.rst",
+              "docs/concepts.rst",
+              "src/itsdangerous/signer.py",
+              "tests/test_itsdangerous/test_timed.py",
+              "docs/exceptions.rst",
+              "docs/serializer.rst"
+            ],
+            "context_files": [
+              "docs/timed.rst",
+              "src/itsdangerous/timed.py"
+            ],
+            "context_chunks": [
+              "docs/timed.rst:1-28",
+              "src/itsdangerous/timed.py:109-149",
+              "src/itsdangerous/timed.py:41-81",
+              "src/itsdangerous/timed.py:142-188"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6934264036172708,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.6934264036172708,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.6934264036172708,
+            "mrr": 0.5,
+            "context_recall": 0.5,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-03",
+          "repo": "itsdangerous",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the URL-safe serializer compress payloads?",
+          "expected_files": [
+            "src/itsdangerous/url_safe.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/url_safe.py",
+              "docs/url_safe.rst",
+              "tests/test_itsdangerous/test_url_safe.py",
+              "docs/serializer.rst",
+              "src/itsdangerous/encoding.py",
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/exc.py",
+              "docs/index.rst",
+              "docs/concepts.rst",
+              "tests/test_itsdangerous/test_serializer.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/url_safe.py",
+              "docs/url_safe.rst",
+              "tests/test_itsdangerous/test_url_safe.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/url_safe.py:1-53",
+              "docs/url_safe.rst:1-21",
+              "src/itsdangerous/url_safe.py:47-83",
+              "tests/test_itsdangerous/test_url_safe.py:1-24"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-04",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "What exception is raised when a payload cannot be decoded during loading?",
+          "expected_files": [
+            "src/itsdangerous/exc.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/url_safe.py",
+              "CHANGES.rst",
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/encoding.py",
+              "docs/serializer.rst",
+              "tests/test_itsdangerous/test_serializer.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "src/itsdangerous/timed.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/url_safe.py",
+              "CHANGES.rst"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/exc.py:90-106",
+              "src/itsdangerous/url_safe.py:47-83",
+              "src/itsdangerous/url_safe.py:1-53",
+              "CHANGES.rst:209-281"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6993694869720469,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 0.9283395254626583,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.9283395254626583,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-05",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How is key rotation with multiple secret keys supported?",
+          "expected_files": [
+            "src/itsdangerous/signer.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst",
+              "src/itsdangerous/serializer.py",
+              "CHANGES.rst",
+              "docs/index.rst",
+              "docs/serializer.rst",
+              "docs/url_safe.rst",
+              "tests/test_itsdangerous/test_serializer.py",
+              "docs/timed.rst",
+              "docs/signer.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/signer.py:82-111",
+              "src/itsdangerous/signer.py:172-209",
+              "src/itsdangerous/signer.py:136-179",
+              "docs/concepts.rst:117-154"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9197207891481876,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9197207891481876,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9197207891481876,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "itsd-06",
+          "repo": "itsdangerous",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How is base64 decoding implemented and what error does it raise on invalid input?",
+          "expected_files": [
+            "src/itsdangerous/encoding.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/encoding.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "docs/encoding.rst",
+              "src/itsdangerous/url_safe.py",
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/serializer.py",
+              "tests/test_itsdangerous/test_serializer.py",
+              "CHANGES.rst",
+              "docs/concepts.rst",
+              "src/itsdangerous/__init__.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/encoding.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "docs/encoding.rst",
+              "src/itsdangerous/url_safe.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/encoding.py:1-54",
+              "tests/test_itsdangerous/test_encoding.py:1-37",
+              "docs/encoding.rst:1-8",
+              "src/itsdangerous/url_safe.py:1-53"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-07",
+          "repo": "itsdangerous",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What does loads_unsafe do and when should it be used?",
+          "expected_files": [
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/exc.py",
+              "docs/serializer.rst",
+              "requirements/dev.txt",
+              "requirements/typing.txt",
+              "src/itsdangerous/timed.py",
+              "CHANGES.rst",
+              "docs/concepts.rst",
+              "docs/url_safe.rst",
+              "tests/test_itsdangerous/test_serializer.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/exc.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/serializer.py:387-406",
+              "src/itsdangerous/serializer.py:354-396",
+              "src/itsdangerous/exc.py:90-106",
+              "src/itsdangerous/serializer.py:320-357"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8955796649110442,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-08",
+          "repo": "itsdangerous",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Where are the tests for timestamp signature expiry?",
+          "expected_files": [
+            "tests/test_itsdangerous/test_timed.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/timed.rst",
+              "src/itsdangerous/timed.py",
+              "tests/test_itsdangerous/test_timed.py",
+              "src/itsdangerous/exc.py",
+              "CHANGES.rst",
+              "docs/signer.rst",
+              "docs/concepts.rst",
+              "docs/index.rst",
+              "src/itsdangerous/signer.py",
+              "docs/exceptions.rst"
+            ],
+            "context_files": [
+              "docs/timed.rst",
+              "src/itsdangerous/timed.py"
+            ],
+            "context_chunks": [
+              "docs/timed.rst:1-28",
+              "src/itsdangerous/timed.py:1-46",
+              "src/itsdangerous/timed.py:41-81",
+              "src/itsdangerous/timed.py:109-149"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6199062332840657,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.6199062332840657,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.6199062332840657,
+            "mrr": 0.3333333333333333,
+            "context_recall": 0.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "itsd-09",
+          "repo": "itsdangerous",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What is the difference between TimedSerializer and TimestampSigner?",
+          "expected_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/timed.py",
+              "docs/timed.rst",
+              "tests/test_itsdangerous/test_timed.py",
+              "CHANGES.rst",
+              "tests/test_itsdangerous/test_url_safe.py",
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/exc.py",
+              "docs/index.rst",
+              "docs/serializer.rst",
+              "docs/signer.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/timed.py",
+              "docs/timed.rst",
+              "tests/test_itsdangerous/test_timed.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/timed.py:1-46",
+              "docs/timed.rst:1-28",
+              "tests/test_itsdangerous/test_timed.py:1-49",
+              "src/itsdangerous/timed.py:41-81"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6387878864795979,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6387878864795979,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.7525583045803861,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-none-01",
+          "repo": "itsdangerous",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Which function encrypts payloads with AES-GCM?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "docs/serializer.rst",
+              "src/itsdangerous/url_safe.py",
+              "CHANGES.rst",
+              "src/itsdangerous/serializer.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "src/itsdangerous/signer.py",
+              "tests/test_itsdangerous/test_serializer.py",
+              "src/itsdangerous/encoding.py",
+              "docs/concepts.rst",
+              "docs/index.rst"
+            ],
+            "context_files": [
+              "docs/serializer.rst",
+              "src/itsdangerous/url_safe.py",
+              "CHANGES.rst",
+              "src/itsdangerous/serializer.py"
+            ],
+            "context_chunks": [
+              "docs/serializer.rst:42-86",
+              "src/itsdangerous/url_safe.py:1-53",
+              "CHANGES.rst:209-281",
+              "src/itsdangerous/serializer.py:354-396"
+            ],
+            "top_score": null
+          }
+        },
+        {
+          "id": "cors-01",
+          "repo": "cors",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does this library decide whether a request origin is allowed? Which function handles it?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "test/example-app.js",
+              "lib/index.js",
+              "test/issue-2.js"
+            ],
+            "context_files": [
+              "test/test.js"
+            ],
+            "context_chunks": [
+              "test/test.js:231-270",
+              "test/test.js:350-403",
+              "test/test.js:396-440",
+              "test/test.js:155-205"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.5,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.5,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.5,
+            "mrr": 0.3333333333333333,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "cors-02",
+          "repo": "cors",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What happens on a preflight OPTIONS request, and what does the preflightContinue option do?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "lib/index.js",
+              "HISTORY.md",
+              "test/example-app.js",
+              "test/issue-2.js"
+            ],
+            "context_files": [
+              "test/test.js"
+            ],
+            "context_chunks": [
+              "test/test.js:52-113",
+              "test/test.js:725-772",
+              "test/test.js:155-205",
+              "test/test.js:102-163"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8597186998521972,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8597186998521972,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8597186998521972,
+            "mrr": 0.5,
+            "context_recall": 0.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "cors-03",
+          "repo": "cors",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What does the test suite check regarding the credentials option?",
+          "expected_files": [
+            "test/test.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "test/.eslintrc.yml",
+              "test/example-app.js",
+              "test/support/env.js",
+              "test/issue-2.js",
+              "test/error-response.js",
+              "HISTORY.md",
+              ".eslintrc.yml"
+            ],
+            "context_files": [
+              "test/test.js",
+              "test/.eslintrc.yml",
+              "test/example-app.js"
+            ],
+            "context_chunks": [
+              "test/test.js:634-691",
+              "test/.eslintrc.yml:1-2",
+              "test/example-app.js:46-81",
+              "test/test.js:592-643"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.7601875334318685,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "cors-04",
+          "repo": "cors",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How are the allowed headers configured when none are specified?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "lib/index.js",
+              "HISTORY.md"
+            ],
+            "context_files": [
+              "test/test.js",
+              "lib/index.js"
+            ],
+            "context_chunks": [
+              "test/test.js:509-560",
+              "test/test.js:552-598",
+              "test/test.js:592-643",
+              "lib/index.js:100-153"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8597186998521972,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8597186998521972,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8597186998521972,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "cors-none-01",
+          "repo": "cors",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "How does this library rate-limit incoming requests per IP address?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "test/error-response.js",
+              "lib/index.js",
+              "test/issue-2.js"
+            ],
+            "context_files": [
+              "test/test.js"
+            ],
+            "context_chunks": [
+              "test/test.js:396-440",
+              "test/test.js:350-403",
+              "test/test.js:430-479",
+              "test/test.js:680-735"
+            ],
+            "top_score": null
+          }
+        },
+        {
+          "id": "flask-01",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the default session interface store the session in a signed cookie?",
+          "expected_files": [
+            "src/flask/sessions.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sessions.py",
+              "tests/test_session_interface.py",
+              "docs/config.rst",
+              "src/flask/testing.py",
+              "src/flask/sansio/app.py",
+              "docs/api.rst",
+              "docs/web-security.rst",
+              "docs/quickstart.rst",
+              "tests/test_reqctx.py",
+              "src/flask/app.py"
+            ],
+            "context_files": [
+              "src/flask/sessions.py"
+            ],
+            "context_chunks": [
+              "src/flask/sessions.py:310-349",
+              "src/flask/sessions.py:221-253",
+              "src/flask/sessions.py:166-200",
+              "src/flask/sessions.py:42-80"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-02",
+          "repo": "flask",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is add_url_rule implemented for the application object itself?",
+          "expected_files": [
+            "src/flask/sansio/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sansio/scaffold.py",
+              "docs/config.rst",
+              "src/flask/helpers.py",
+              "src/flask/sansio/blueprints.py",
+              "src/flask/app.py",
+              "docs/api.rst",
+              "docs/lifecycle.rst",
+              "docs/quickstart.rst",
+              "docs/patterns/lazyloading.rst",
+              "docs/patterns/appdispatch.rst"
+            ],
+            "context_files": [
+              "src/flask/sansio/scaffold.py",
+              "docs/config.rst"
+            ],
+            "context_chunks": [
+              "src/flask/sansio/scaffold.py:410-450",
+              "src/flask/sansio/scaffold.py:334-378",
+              "src/flask/sansio/scaffold.py:373-418",
+              "docs/config.rst:223-272"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 0.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.38009376671593426,
+            "recall@5": 0.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.38009376671593426,
+            "recall@10": 0.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.38009376671593426,
+            "mrr": 0.0,
+            "context_recall": 0.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-03",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does Config.from_prefixed_env load configuration from environment variables?",
+          "expected_files": [
+            "src/flask/config.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/config.rst",
+              "src/flask/config.py",
+              "docs/extensiondev.rst",
+              "docs/cli.rst",
+              "src/flask/app.py",
+              "src/flask/cli.py",
+              "docs/tutorial/factory.rst",
+              "tests/test_config.py",
+              "tests/static/config.toml"
+            ],
+            "context_files": [
+              "docs/config.rst",
+              "src/flask/config.py"
+            ],
+            "context_chunks": [
+              "docs/config.rst:432-486",
+              "src/flask/config.py:85-121",
+              "src/flask/config.py:53-90",
+              "docs/config.rst:393-443"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-04",
+          "repo": "flask",
+          "category": "call_flow",
+          "answerable": true,
+          "question": "What happens inside full_dispatch_request when a request is handled?",
+          "expected_files": [
+            "src/flask/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/reqcontext.rst",
+              "docs/lifecycle.rst",
+              "docs/config.rst",
+              "src/flask/views.py",
+              "src/flask/app.py",
+              "docs/api.rst",
+              "docs/views.rst",
+              "docs/quickstart.rst",
+              "docs/patterns/deferredcallbacks.rst",
+              "src/flask/sansio/scaffold.py"
+            ],
+            "context_files": [
+              "docs/reqcontext.rst",
+              "docs/lifecycle.rst",
+              "docs/config.rst"
+            ],
+            "context_chunks": [
+              "docs/reqcontext.rst:100-135",
+              "docs/reqcontext.rst:1-39",
+              "docs/lifecycle.rst:83-114",
+              "docs/config.rst:223-272"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.38685280723454163,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.38685280723454163,
+            "mrr": 0.2,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "flask-05",
+          "repo": "flask",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How are blueprints registered on an application, and how is the url_prefix applied?",
+          "expected_files": [
+            "src/flask/sansio/blueprints.py",
+            "src/flask/sansio/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sansio/blueprints.py",
+              "docs/blueprints.rst",
+              "src/flask/sansio/scaffold.py",
+              "docs/tutorial/views.rst",
+              "CHANGES.rst",
+              "src/flask/app.py",
+              "docs/patterns/urlprocessors.rst",
+              "docs/patterns/packages.rst",
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+              "tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html"
+            ],
+            "context_files": [
+              "src/flask/sansio/blueprints.py",
+              "docs/blueprints.rst",
+              "src/flask/sansio/scaffold.py"
+            ],
+            "context_chunks": [
+              "src/flask/sansio/blueprints.py:132-159",
+              "docs/blueprints.rst:94-135",
+              "src/flask/sansio/scaffold.py:564-593",
+              "docs/blueprints.rst:197-232"
+            ],
+            "top_score": null,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.5316519652587917,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.5316519652587917,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "ndcg@10": 0.5316519652587917,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "flask-06",
+          "repo": "flask",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How does jsonify build a JSON response?",
+          "expected_files": [
+            "src/flask/json/__init__.py",
+            "src/flask/json/provider.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/quickstart.rst",
+              "examples/javascript/js_example/views.py",
+              "docs/patterns/javascript.rst",
+              "src/flask/json/__init__.py",
+              "tests/test_basic.py",
+              "src/flask/json/provider.py",
+              "examples/javascript/js_example/templates/fetch.html",
+              "src/flask/app.py",
+              "tests/typing/typing_route.py",
+              "docs/testing.rst"
+            ],
+            "context_files": [
+              "docs/quickstart.rst",
+              "examples/javascript/js_example/views.py",
+              "docs/patterns/javascript.rst"
+            ],
+            "context_chunks": [
+              "docs/quickstart.rst:686-718",
+              "examples/javascript/js_example/views.py:1-18",
+              "docs/patterns/javascript.rst:101-143",
+              "docs/patterns/javascript.rst:218-259"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "ndcg@5": 0.2640681225725909,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.48247555939075504,
+            "mrr": 0.25,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "flask-07",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "Where is the flask run CLI command implemented?",
+          "expected_files": [
+            "src/flask/cli.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/cli.py",
+              "docs/cli.rst",
+              "tests/test_apps/cliapp/inner1/__init__.py",
+              "tests/test_apps/cliapp/app.py",
+              "CHANGES.rst",
+              "src/flask/app.py",
+              "tests/test_apps/cliapp/inner1/inner2/flask.py",
+              "docs/server.rst",
+              "src/flask/__main__.py",
+              "docs/quickstart.rst"
+            ],
+            "context_files": [
+              "src/flask/cli.py",
+              "docs/cli.rst"
+            ],
+            "context_chunks": [
+              "src/flask/cli.py:508-545",
+              "docs/cli.rst:69-109",
+              "docs/cli.rst:139-175",
+              "docs/cli.rst:551-556"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-08",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are unhandled exceptions turned into 500 Internal Server Error responses?",
+          "expected_files": [
+            "src/flask/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/errorhandling.rst",
+              "src/flask/app.py",
+              "tests/typing/typing_error_handler.py",
+              "src/flask/sansio/app.py",
+              "tests/test_user_error_handler.py",
+              "docs/api.rst",
+              "docs/reqcontext.rst",
+              "src/flask/sansio/scaffold.py",
+              "docs/blueprints.rst",
+              "docs/lifecycle.rst"
+            ],
+            "context_files": [
+              "docs/errorhandling.rst",
+              "src/flask/app.py"
+            ],
+            "context_chunks": [
+              "docs/errorhandling.rst:221-263",
+              "docs/errorhandling.rst:135-164",
+              "docs/errorhandling.rst:160-194",
+              "src/flask/app.py:783-820"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-09",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is the application context pushed and popped?",
+          "expected_files": [
+            "src/flask/ctx.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/ctx.py",
+              "src/flask/app.py",
+              "docs/appcontext.rst",
+              "docs/reqcontext.rst",
+              "docs/api.rst",
+              "src/flask/sansio/scaffold.py",
+              "docs/quickstart.rst",
+              "src/flask/globals.py",
+              "docs/blueprints.rst",
+              "src/flask/sansio/app.py"
+            ],
+            "context_files": [
+              "src/flask/ctx.py",
+              "src/flask/app.py",
+              "docs/appcontext.rst"
+            ],
+            "context_chunks": [
+              "src/flask/ctx.py:242-289",
+              "src/flask/app.py:1310-1351",
+              "docs/appcontext.rst:32-70",
+              "docs/appcontext.rst:1-36"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-10",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Which tests cover blueprint URL prefixes?",
+          "expected_files": [
+            "tests/test_blueprints.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+              "src/flask/sansio/blueprints.py",
+              "tests/test_async.py",
+              "docs/blueprints.rst",
+              "tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html",
+              "tests/test_apps/blueprintapp/apps/admin/static/css/test.css",
+              "CHANGES.rst",
+              "src/flask/sansio/scaffold.py",
+              "tests/test_blueprints.py",
+              "tests/static/index.html"
+            ],
+            "context_files": [
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+              "src/flask/sansio/blueprints.py",
+              "tests/test_async.py",
+              "docs/blueprints.rst"
+            ],
+            "context_chunks": [
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html:1-1",
+              "src/flask/sansio/blueprints.py:132-159",
+              "tests/test_async.py:112-145",
+              "docs/blueprints.rst:288-315"
+            ],
+            "top_score": null,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.3010299956639812,
+            "mrr": 0.1111111111111111,
+            "context_recall": 0.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "flask-11",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does send_from_directory safely serve a file from a directory?",
+          "expected_files": [
+            "src/flask/helpers.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/helpers.py",
+              "docs/patterns/fileuploads.rst",
+              "docs/lifecycle.rst",
+              "src/flask/blueprints.py",
+              "CHANGES.rst",
+              "docs/quickstart.rst",
+              "docs/design.rst",
+              "docs/web-security.rst",
+              "src/flask/app.py",
+              "docs/config.rst"
+            ],
+            "context_files": [
+              "src/flask/helpers.py",
+              "docs/patterns/fileuploads.rst"
+            ],
+            "context_chunks": [
+              "src/flask/helpers.py:501-544",
+              "src/flask/helpers.py:383-417",
+              "docs/patterns/fileuploads.rst:59-93",
+              "src/flask/helpers.py:413-438"
+            ],
+            "top_score": null,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-none-01",
+          "repo": "flask",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Where is Flask's built-in ORM query builder implemented?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "docs/design.rst",
+              "docs/patterns/sqlalchemy.rst",
+              "docs/patterns/index.rst",
+              "docs/index.rst",
+              "docs/extensions.rst",
+              "docs/tutorial/blog.rst",
+              "docs/tutorial/next.rst",
+              "docs/views.rst",
+              "docs/reqcontext.rst",
+              "docs/api.rst"
+            ],
+            "context_files": [
+              "docs/design.rst",
+              "docs/patterns/sqlalchemy.rst",
+              "docs/patterns/index.rst",
+              "docs/index.rst"
+            ],
+            "context_chunks": [
+              "docs/design.rst:212-228",
+              "docs/patterns/sqlalchemy.rst:1-41",
+              "docs/patterns/index.rst:1-40",
+              "docs/index.rst:1-55"
+            ],
+            "top_score": null
+          }
+        }
+      ]
+    },
+    {
+      "config": "legacy_vector_rerank",
+      "describe": {},
+      "timings": {
+        "index_cors_s": 2.31,
+        "index_flask_s": 73.58,
+        "index_itsdangerous_s": 7.1,
+        "index_reporeader_s": 10.26,
+        "retrieve_mean_s": 2.375
+      },
+      "summary": {
+        "n_questions": 57,
+        "n_answerable": 51,
+        "recall@1": 0.6421568627450981,
+        "recall@3": 0.8774509803921569,
+        "recall@5": 0.946078431372549,
+        "recall@10": 0.9754901960784313,
+        "precision@1": 0.8235294117647058,
+        "precision@3": 0.45098039215686275,
+        "precision@5": 0.30980392156862746,
+        "precision@10": 0.16666666666666666,
+        "ndcg@1": 0.7843137254901961,
+        "ndcg@3": 0.8177145762961905,
+        "ndcg@5": 0.8522516749883096,
+        "ndcg@10": 0.8682938169660127,
+        "mrr": 0.8426704014939309,
+        "context_recall": 0.8872549019607843,
+        "symbol_coverage": 0.8953488372093024,
+        "by_category": {
+          "api_flow": {
+            "n": 3,
+            "recall@5": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0
+          },
+          "architecture": {
+            "n": 2,
+            "recall@5": 1.0,
+            "mrr": 0.75,
+            "context_recall": 1.0
+          },
+          "call_flow": {
+            "n": 2,
+            "recall@5": 0.625,
+            "mrr": 1.0,
+            "context_recall": 0.625
+          },
+          "confusable": {
+            "n": 6,
+            "recall@5": 0.8333333333333334,
+            "mrr": 0.625,
+            "context_recall": 0.8333333333333334
+          },
+          "db_model": {
+            "n": 3,
+            "recall@5": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0
+          },
+          "multi_file": {
+            "n": 7,
+            "recall@5": 0.8571428571428571,
+            "mrr": 0.8061224489795918,
+            "context_recall": 0.5714285714285714
+          },
+          "single_file": {
+            "n": 17,
+            "recall@5": 1.0,
+            "mrr": 0.9313725490196079,
+            "context_recall": 1.0
+          },
+          "symbol_lookup": {
+            "n": 11,
+            "recall@5": 1.0,
+            "mrr": 0.75,
+            "context_recall": 0.9090909090909091
+          }
+        }
+      },
+      "questions": [
+        {
+          "id": "rr-auth-01",
+          "repo": "reporeader",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "Where is user authentication implemented?",
+          "expected_files": [
+            "backend/server.js",
+            "backend/models/User.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "DEMO.md",
+              "backend/models/User.js",
+              "scripts/smoke.js",
+              "engine/downloader.py",
+              "frontend/src/index.css",
+              "frontend/src/main.jsx"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "backend/server.js:63-112",
+              "frontend/src/App.jsx:150-201",
+              "backend/server.js:33-71",
+              "engine/main.py:295-311"
+            ],
+            "top_score": -5.175729751586914,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6993694869720469,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 0.9050405422041714,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.9050405422041714,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-auth-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are user passwords hashed and verified?",
+          "expected_files": [
+            "backend/models/User.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/User.js",
+              "backend/server.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/downloader.py",
+              "engine/main.py",
+              "frontend/src/index.css",
+              "engine/reranker.py",
+              "engine/embedder.py"
+            ],
+            "context_files": [
+              "backend/models/User.js",
+              "backend/server.js",
+              "DEMO.md",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/models/User.js:1-38",
+              "backend/server.js:63-112",
+              "DEMO.md:27-52",
+              "frontend/src/App.jsx:150-201"
+            ],
+            "top_score": -0.05685676261782646,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-api-01",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "How does the frontend call the chat query API and read the streamed response?",
+          "expected_files": [
+            "frontend/src/App.jsx",
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "engine/main.py",
+              "DEMO.md",
+              "scripts/smoke.js",
+              "scripts/health.js",
+              "backend/check_db.js"
+            ],
+            "context_files": [
+              "frontend/src/App.jsx",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "frontend/src/App.jsx:364-410",
+              "backend/server.js:397-445",
+              "frontend/src/App.jsx:320-372",
+              "backend/server.js:327-371"
+            ],
+            "top_score": 3.412107467651367,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-api-02",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "Which Express route triggers repository indexing and how does the request reach the Python engine?",
+          "expected_files": [
+            "backend/server.js",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "DEMO.md",
+              "scripts/smoke.js",
+              "engine/downloader.py",
+              "package.json",
+              "backend/models/Repository.js",
+              "frontend/vite.config.js",
+              "engine/vector_db.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "backend/server.js:175-216",
+              "engine/main.py:103-139",
+              "engine/main.py:189-227",
+              "engine/main.py:217-252"
+            ],
+            "top_score": -1.9374229907989502,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-api-03",
+          "repo": "reporeader",
+          "category": "api_flow",
+          "answerable": true,
+          "question": "How does the AI engine report indexing completion or failure back to the backend?",
+          "expected_files": [
+            "engine/main.py",
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "backend/models/Repository.js",
+              "engine/embedder.py",
+              "engine/reranker.py",
+              "DEMO.md",
+              "engine/vector_db.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "backend/server.js:211-255",
+              "backend/server.js:175-216",
+              "backend/server.js:248-299",
+              "engine/main.py:189-227"
+            ],
+            "top_score": 3.537217378616333,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-db-01",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "What fields does the Repository Mongoose model store?",
+          "expected_files": [
+            "backend/models/Repository.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/Repository.js",
+              "backend/server.js",
+              "DEMO.md",
+              "backend/models/ChatSession.js",
+              "backend/models/User.js",
+              "backend/check_db.js",
+              "frontend/src/App.jsx",
+              "backend/package.json",
+              "docker-compose.yml",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "backend/models/Repository.js",
+              "backend/server.js",
+              "DEMO.md",
+              "backend/models/ChatSession.js"
+            ],
+            "context_chunks": [
+              "backend/models/Repository.js:1-50",
+              "backend/server.js:1-35",
+              "DEMO.md:71-101",
+              "backend/models/ChatSession.js:1-56"
+            ],
+            "top_score": 1.3364851474761963,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-db-02",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "Where is the ChatSession model used?",
+          "expected_files": [
+            "backend/server.js",
+            "backend/models/ChatSession.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/models/ChatSession.js",
+              "backend/check_db.js",
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "DEMO.md",
+              "frontend/src/index.css",
+              "scripts/health.js",
+              "engine/embedder.py"
+            ],
+            "context_files": [
+              "backend/models/ChatSession.js",
+              "backend/check_db.js",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "backend/models/ChatSession.js:1-56",
+              "backend/check_db.js:1-23",
+              "backend/server.js:286-334",
+              "backend/server.js:362-404"
+            ],
+            "top_score": -0.6539028882980347,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9197207891481876,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9197207891481876,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9197207891481876,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-db-03",
+          "repo": "reporeader",
+          "category": "db_model",
+          "answerable": true,
+          "question": "How are chat messages saved to MongoDB after an answer finishes streaming?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "scripts/smoke.js",
+              "backend/check_db.js",
+              "frontend/src/App.jsx",
+              "backend/models/ChatSession.js",
+              "engine/main.py",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "scripts/smoke.js",
+              "backend/check_db.js"
+            ],
+            "context_chunks": [
+              "backend/server.js:436-472",
+              "backend/server.js:397-445",
+              "scripts/smoke.js:43-68",
+              "backend/check_db.js:1-23"
+            ],
+            "top_score": 1.5791987180709839,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9072278740982787,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9072278740982787,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is a GitHub repository downloaded, and what happens for private repositories?",
+          "expected_files": [
+            "engine/downloader.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/downloader.py",
+              "frontend/src/App.jsx",
+              "DEMO.md",
+              "engine/main.py",
+              "backend/server.js",
+              "backend/models/Repository.js",
+              "frontend/package.json",
+              "package.json",
+              "engine/Dockerfile",
+              "frontend/src/main.jsx"
+            ],
+            "context_files": [
+              "engine/downloader.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "engine/downloader.py:88-112",
+              "engine/downloader.py:67-90",
+              "frontend/src/App.jsx:748-770",
+              "engine/downloader.py:110-137"
+            ],
+            "top_score": 3.4723005294799805,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9238850086262381,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9238850086262381,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does the chunker split a file into chunks with line numbers?",
+          "expected_files": [
+            "engine/chunker.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/chunker.py",
+              "engine/main.py",
+              "engine/vector_db.py",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "scripts/free-ports.js",
+              "scripts/smoke.js",
+              "engine/downloader.py",
+              "frontend/index.html",
+              "frontend/src/index.css"
+            ],
+            "context_files": [
+              "engine/chunker.py",
+              "engine/main.py",
+              "engine/vector_db.py"
+            ],
+            "context_chunks": [
+              "engine/chunker.py:63-109",
+              "engine/chunker.py:103-137",
+              "engine/main.py:166-194",
+              "engine/vector_db.py:81-122"
+            ],
+            "top_score": 5.129312038421631,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Which files and directories are skipped during indexing?",
+          "expected_files": [
+            "engine/chunker.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/chunker.py",
+              "backend/server.js",
+              "engine/main.py",
+              "DEMO.md",
+              "engine/embedder.py",
+              "backend/models/Repository.js",
+              "engine/vector_db.py",
+              "engine/downloader.py",
+              "engine/reranker.py"
+            ],
+            "context_files": [
+              "engine/chunker.py",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "engine/chunker.py:1-35",
+              "backend/server.js:142-180",
+              "backend/server.js:104-146",
+              "backend/server.js:175-216"
+            ],
+            "top_score": -2.3169631958007812,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ing-04",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "Which function generates embeddings and which model does it use?",
+          "expected_files": [
+            "engine/embedder.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/embedder.py",
+              "engine/main.py",
+              "DEMO.md",
+              "engine/vector_db.py",
+              "scripts/health.js",
+              "engine/reranker.py",
+              "frontend/src/App.jsx",
+              "frontend/vite.config.js",
+              "frontend/package.json"
+            ],
+            "context_files": [
+              "engine/embedder.py"
+            ],
+            "context_chunks": [
+              "engine/embedder.py:1-36",
+              "engine/embedder.py:59-93",
+              "engine/embedder.py:32-64",
+              "engine/embedder.py:88-95"
+            ],
+            "top_score": 4.62274169921875,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-01",
+          "repo": "reporeader",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How are retrieved chunks reranked before they are sent to the LLM?",
+          "expected_files": [
+            "engine/reranker.py",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "engine/reranker.py",
+              "frontend/src/App.jsx",
+              "engine/chunker.py",
+              "backend/server.js",
+              "engine/vector_db.py",
+              "engine/embedder.py",
+              "scripts/smoke.js"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "DEMO.md:100-110",
+              "engine/main.py:67-109",
+              "DEMO.md:71-101",
+              "engine/main.py:249-272"
+            ],
+            "top_score": -0.7706855535507202,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6934264036172708,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.6934264036172708,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.6934264036172708,
+            "mrr": 0.5,
+            "context_recall": 0.5,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does the engine search Qdrant for similar chunks?",
+          "expected_files": [
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "engine/vector_db.py",
+              "engine/reranker.py",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/chunker.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "engine/vector_db.py",
+              "engine/reranker.py"
+            ],
+            "context_chunks": [
+              "engine/main.py:249-272",
+              "engine/vector_db.py:113-151",
+              "engine/reranker.py:34-63",
+              "engine/main.py:166-194"
+            ],
+            "top_score": 3.7591161727905273,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8597186998521972,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8597186998521972,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8597186998521972,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ret-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is a Qdrant collection created or reset before re-indexing?",
+          "expected_files": [
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/vector_db.py",
+              "engine/main.py",
+              "DEMO.md",
+              "docker-compose.yml",
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "engine/reranker.py",
+              "backend/models/Repository.js"
+            ],
+            "context_files": [
+              "engine/vector_db.py",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "engine/vector_db.py:56-86",
+              "engine/vector_db.py:28-59",
+              "engine/main.py:133-170",
+              "engine/main.py:249-272"
+            ],
+            "top_score": 5.580380439758301,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ops-01",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What does the backend /health endpoint report?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "scripts/health.js",
+              "backend/package.json",
+              "scripts/smoke.js",
+              "frontend/src/App.jsx",
+              "engine/vector_db.py",
+              "DEMO.md"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "scripts/health.js"
+            ],
+            "context_chunks": [
+              "backend/server.js:33-71",
+              "engine/main.py:67-109",
+              "scripts/health.js:34-67",
+              "backend/server.js:211-255"
+            ],
+            "top_score": -3.3548316955566406,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-ops-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are repositories stuck in INDEXING handled when the backend restarts?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "backend/models/Repository.js",
+              "DEMO.md",
+              "frontend/vite.config.js",
+              "package.json",
+              "engine/downloader.py",
+              "engine/vector_db.py"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/server.js:142-180",
+              "backend/server.js:175-216",
+              "backend/server.js:104-146",
+              "frontend/src/App.jsx:76-118"
+            ],
+            "top_score": 3.7992987632751465,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-fe-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the Vite dev server proxy /api requests to the backend?",
+          "expected_files": [
+            "frontend/vite.config.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/vite.config.js",
+              "scripts/free-ports.js",
+              "frontend/package.json",
+              "backend/package.json",
+              "scripts/smoke.js",
+              "engine/main.py",
+              "backend/server.js",
+              "frontend/vercel.json",
+              "DEMO.md",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "frontend/vite.config.js",
+              "scripts/free-ports.js",
+              "frontend/package.json",
+              "backend/package.json"
+            ],
+            "context_chunks": [
+              "frontend/vite.config.js:1-26",
+              "scripts/free-ports.js:1-38",
+              "frontend/package.json:1-23",
+              "backend/package.json:1-21"
+            ],
+            "top_score": 4.803072929382324,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-llm-01",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is the system prompt for the LLM constructed?",
+          "expected_files": [
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "scripts/health.js",
+              "frontend/src/App.jsx",
+              "scripts/free-ports.js",
+              "frontend/src/index.css"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/main.py:357-385",
+              "engine/main.py:309-337",
+              "engine/main.py:333-359",
+              "DEMO.md:51-75"
+            ],
+            "top_score": 1.6241658926010132,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "rr-llm-02",
+          "repo": "reporeader",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How are LLM provider errors converted into user-facing messages?",
+          "expected_files": [
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "scripts/health.js",
+              "engine/downloader.py",
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "DEMO.md",
+              "engine/embedder.py",
+              "backend/models/ChatSession.js",
+              "engine/vector_db.py"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "scripts/health.js"
+            ],
+            "context_chunks": [
+              "engine/main.py:217-252",
+              "engine/main.py:380-399",
+              "scripts/health.js:64-77",
+              "engine/main.py:309-337"
+            ],
+            "top_score": 0.29555243253707886,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-fe-02",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the frontend poll for repository indexing status?",
+          "expected_files": [
+            "frontend/src/App.jsx"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "DEMO.md",
+              "backend/models/Repository.js",
+              "engine/main.py",
+              "scripts/smoke.js",
+              "engine/chunker.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "frontend/src/App.jsx",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "frontend/src/App.jsx:748-770",
+              "frontend/src/App.jsx:718-749",
+              "frontend/src/App.jsx:76-118",
+              "backend/server.js:175-216"
+            ],
+            "top_score": 2.2406911849975586,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-ops-03",
+          "repo": "reporeader",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What does the free-ports script do?",
+          "expected_files": [
+            "scripts/free-ports.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "scripts/free-ports.js",
+              "DEMO.md",
+              "package.json",
+              "scripts/smoke.js",
+              "frontend/vite.config.js",
+              "backend/server.js",
+              "engine/main.py",
+              "engine/Dockerfile",
+              "engine/vector_db.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "scripts/free-ports.js"
+            ],
+            "context_chunks": [
+              "scripts/free-ports.js:97-104",
+              "scripts/free-ports.js:1-38",
+              "scripts/free-ports.js:69-102",
+              "scripts/free-ports.js:28-71"
+            ],
+            "top_score": 1.9488928318023682,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9502344167898356,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9502344167898356,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9502344167898356,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-01",
+          "repo": "reporeader",
+          "category": "architecture",
+          "answerable": true,
+          "question": "Which files should I inspect to change how source citations are shown to the user?",
+          "expected_files": [
+            "frontend/src/App.jsx",
+            "engine/main.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "engine/chunker.py",
+              "backend/models/ChatSession.js",
+              "frontend/vercel.json",
+              "engine/downloader.py",
+              "frontend/src/main.jsx",
+              "frontend/package.json",
+              "backend/package.json"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "engine/main.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "DEMO.md:71-101",
+              "DEMO.md:51-75",
+              "engine/main.py:269-295",
+              "frontend/src/App.jsx:467-510"
+            ],
+            "top_score": -2.172142505645752,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.6012610260559063,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 0.5783986440443719,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.5783986440443719,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-02",
+          "repo": "reporeader",
+          "category": "architecture",
+          "answerable": true,
+          "question": "Where are the Docker services for MongoDB and Qdrant defined?",
+          "expected_files": [
+            "docker-compose.yml"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docker-compose.yml",
+              "DEMO.md",
+              "backend/server.js",
+              "scripts/health.js",
+              "engine/vector_db.py",
+              "engine/main.py",
+              "backend/check_db.js",
+              "backend/package.json",
+              "engine/Dockerfile",
+              "package.json"
+            ],
+            "context_files": [
+              "docker-compose.yml",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "docker-compose.yml:1-22",
+              "DEMO.md:27-52",
+              "DEMO.md:1-33",
+              "DEMO.md:110-119"
+            ],
+            "top_score": 4.253030300140381,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8700592720921217,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "rr-arch-03",
+          "repo": "reporeader",
+          "category": "call_flow",
+          "answerable": true,
+          "question": "What happens after run_indexing_pipeline is called?",
+          "expected_files": [
+            "engine/main.py",
+            "engine/downloader.py",
+            "engine/chunker.py",
+            "engine/vector_db.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/main.py",
+              "DEMO.md",
+              "backend/server.js",
+              "engine/embedder.py",
+              "scripts/free-ports.js",
+              "engine/chunker.py",
+              "backend/models/Repository.js",
+              "engine/vector_db.py",
+              "engine/reranker.py"
+            ],
+            "context_files": [
+              "engine/main.py",
+              "DEMO.md"
+            ],
+            "context_chunks": [
+              "engine/main.py:217-252",
+              "engine/main.py:189-227",
+              "engine/main.py:103-139",
+              "DEMO.md:1-33"
+            ],
+            "top_score": -1.6702866554260254,
+            "recall@1": 0.25,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.25,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.5865984075284455,
+            "recall@5": 0.25,
+            "precision@5": 0.6,
+            "ndcg@5": 0.5318769069126209,
+            "recall@10": 0.75,
+            "precision@10": 0.5,
+            "ndcg@10": 0.728575189808681,
+            "mrr": 1.0,
+            "context_recall": 0.25,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-conf-01",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is the backend's parseGithubUrl function and what does it return?",
+          "expected_files": [
+            "backend/server.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "frontend/src/App.jsx",
+              "engine/downloader.py",
+              "scripts/smoke.js",
+              "DEMO.md",
+              "frontend/src/index.css",
+              "scripts/health.js"
+            ],
+            "context_files": [
+              "backend/server.js",
+              "engine/main.py",
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "backend/server.js:104-146",
+              "backend/server.js:467-491",
+              "engine/main.py:103-139",
+              "frontend/src/App.jsx:1-49"
+            ],
+            "top_score": 0.9624651074409485,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-conf-02",
+          "repo": "reporeader",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is parse_github_ref defined and what does it extract?",
+          "expected_files": [
+            "engine/downloader.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "engine/downloader.py",
+              "engine/main.py",
+              "backend/server.js",
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "engine/chunker.py",
+              "backend/models/Repository.js",
+              "frontend/vite.config.js",
+              "frontend/package.json",
+              "backend/package.json"
+            ],
+            "context_files": [
+              "engine/downloader.py",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "engine/downloader.py:36-71",
+              "engine/main.py:133-170",
+              "engine/downloader.py:130-157",
+              "engine/main.py:103-139"
+            ],
+            "top_score": 0.5993907451629639,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "rr-none-01",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Which function handles Stripe payment settlement?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "backend/server.js",
+              "frontend/src/index.css",
+              "scripts/smoke.js",
+              "engine/main.py",
+              "engine/downloader.py"
+            ],
+            "context_files": [
+              "DEMO.md",
+              "frontend/src/App.jsx",
+              "backend/server.js"
+            ],
+            "context_chunks": [
+              "DEMO.md:51-75",
+              "frontend/src/App.jsx:280-330",
+              "frontend/src/App.jsx:1-49",
+              "backend/server.js:327-371"
+            ],
+            "top_score": -10.55479621887207
+          }
+        },
+        {
+          "id": "rr-none-02",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Where are the GraphQL resolvers defined?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/vite.config.js",
+              "DEMO.md",
+              "backend/server.js",
+              "engine/main.py",
+              "scripts/health.js",
+              "engine/vector_db.py",
+              "scripts/smoke.js",
+              "engine/downloader.py",
+              "backend/models/Repository.js",
+              "backend/package.json"
+            ],
+            "context_files": [
+              "frontend/vite.config.js",
+              "DEMO.md",
+              "backend/server.js",
+              "engine/main.py"
+            ],
+            "context_chunks": [
+              "frontend/vite.config.js:1-26",
+              "DEMO.md:100-110",
+              "backend/server.js:248-299",
+              "engine/main.py:1-36"
+            ],
+            "top_score": -10.187715530395508
+          }
+        },
+        {
+          "id": "rr-none-03",
+          "repo": "reporeader",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "How does RepoReader send password reset emails?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "frontend/src/App.jsx",
+              "engine/main.py",
+              "backend/server.js",
+              "DEMO.md",
+              "engine/downloader.py",
+              "backend/models/User.js",
+              "frontend/src/index.css"
+            ],
+            "context_files": [
+              "frontend/src/App.jsx"
+            ],
+            "context_chunks": [
+              "frontend/src/App.jsx:194-244",
+              "frontend/src/App.jsx:150-201",
+              "frontend/src/App.jsx:467-510",
+              "frontend/src/App.jsx:1-49"
+            ],
+            "top_score": -0.7922980785369873
+          }
+        },
+        {
+          "id": "itsd-01",
+          "repo": "itsdangerous",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does Signer derive the signing key from the secret key?",
+          "expected_files": [
+            "src/itsdangerous/signer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst",
+              "docs/signer.rst",
+              "tests/test_itsdangerous/test_signer.py",
+              "src/itsdangerous/serializer.py",
+              "docs/serializer.rst",
+              "docs/timed.rst",
+              "docs/index.rst",
+              "src/itsdangerous/timed.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/signer.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/signer.py:82-111",
+              "src/itsdangerous/signer.py:204-246",
+              "src/itsdangerous/signer.py:172-209",
+              "src/itsdangerous/signer.py:104-141"
+            ],
+            "top_score": 7.586593151092529,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-02",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "Which code checks that a timestamped signature has not expired, and what is raised when it has?",
+          "expected_files": [
+            "src/itsdangerous/timed.py",
+            "src/itsdangerous/exc.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/timed.py",
+              "docs/timed.rst",
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/signer.py",
+              "tests/test_itsdangerous/test_timed.py",
+              "CHANGES.rst",
+              "docs/concepts.rst",
+              "docs/signer.rst",
+              "docs/serializer.rst",
+              "docs/exceptions.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/timed.py",
+              "docs/timed.rst",
+              "src/itsdangerous/exc.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/timed.py:180-220",
+              "docs/timed.rst:1-28",
+              "src/itsdangerous/exc.py:50-95",
+              "src/itsdangerous/exc.py:1-54"
+            ],
+            "top_score": 3.8103275299072266,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9197207891481876,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9197207891481876,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9197207891481876,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-03",
+          "repo": "itsdangerous",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the URL-safe serializer compress payloads?",
+          "expected_files": [
+            "src/itsdangerous/url_safe.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/url_safe.py",
+              "docs/serializer.rst",
+              "docs/url_safe.rst",
+              "src/itsdangerous/serializer.py",
+              "docs/concepts.rst",
+              "tests/test_itsdangerous/test_url_safe.py",
+              "docs/index.rst",
+              "CHANGES.rst",
+              "src/itsdangerous/exc.py",
+              "tests/test_itsdangerous/test_serializer.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/url_safe.py",
+              "docs/serializer.rst",
+              "docs/url_safe.rst"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/url_safe.py:47-83",
+              "src/itsdangerous/url_safe.py:1-53",
+              "docs/serializer.rst:42-86",
+              "docs/url_safe.rst:1-21"
+            ],
+            "top_score": 4.258337020874023,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-04",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "What exception is raised when a payload cannot be decoded during loading?",
+          "expected_files": [
+            "src/itsdangerous/exc.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/url_safe.py",
+              "src/itsdangerous/serializer.py",
+              "CHANGES.rst",
+              "docs/serializer.rst",
+              "src/itsdangerous/timed.py",
+              "tests/test_itsdangerous/test_serializer.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "src/itsdangerous/encoding.py"
+            ],
+            "context_files": [
+              "src/itsdangerous/exc.py",
+              "src/itsdangerous/url_safe.py",
+              "src/itsdangerous/serializer.py",
+              "CHANGES.rst"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/exc.py:90-106",
+              "src/itsdangerous/url_safe.py:47-83",
+              "src/itsdangerous/serializer.py:256-292",
+              "CHANGES.rst:115-149"
+            ],
+            "top_score": 6.755858421325684,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "ndcg@3": 0.9651954696014428,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "ndcg@5": 0.9651954696014428,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "ndcg@10": 0.9651954696014428,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-05",
+          "repo": "itsdangerous",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How is key rotation with multiple secret keys supported?",
+          "expected_files": [
+            "src/itsdangerous/signer.py",
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst",
+              "CHANGES.rst",
+              "src/itsdangerous/serializer.py",
+              "docs/serializer.rst",
+              "docs/url_safe.rst",
+              "docs/signer.rst",
+              "docs/index.rst",
+              "tests/test_itsdangerous/test_serializer.py",
+              "docs/timed.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/signer.py:82-111",
+              "src/itsdangerous/signer.py:136-179",
+              "src/itsdangerous/signer.py:172-209",
+              "docs/concepts.rst:74-123"
+            ],
+            "top_score": 3.4560632705688477,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6131471927654584,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8772153153380493,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8772153153380493,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "itsd-06",
+          "repo": "itsdangerous",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How is base64 decoding implemented and what error does it raise on invalid input?",
+          "expected_files": [
+            "src/itsdangerous/encoding.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "CHANGES.rst",
+              "src/itsdangerous/encoding.py",
+              "src/itsdangerous/url_safe.py",
+              "src/itsdangerous/signer.py",
+              "tests/test_itsdangerous/test_encoding.py",
+              "src/itsdangerous/exc.py",
+              "docs/encoding.rst",
+              "src/itsdangerous/__init__.py",
+              "src/itsdangerous/serializer.py",
+              "docs/concepts.rst"
+            ],
+            "context_files": [
+              "CHANGES.rst",
+              "src/itsdangerous/encoding.py",
+              "src/itsdangerous/url_safe.py"
+            ],
+            "context_chunks": [
+              "CHANGES.rst:115-149",
+              "src/itsdangerous/encoding.py:1-54",
+              "src/itsdangerous/url_safe.py:47-83",
+              "src/itsdangerous/url_safe.py:1-53"
+            ],
+            "top_score": 1.9919277429580688,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-07",
+          "repo": "itsdangerous",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What does loads_unsafe do and when should it be used?",
+          "expected_files": [
+            "src/itsdangerous/serializer.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/serializer.rst",
+              "src/itsdangerous/serializer.py",
+              "tests/test_itsdangerous/test_serializer.py",
+              "CHANGES.rst",
+              "src/itsdangerous/timed.py",
+              "docs/url_safe.rst",
+              "docs/concepts.rst",
+              "src/itsdangerous/url_safe.py",
+              "docs/index.rst",
+              "src/itsdangerous/exc.py"
+            ],
+            "context_files": [
+              "docs/serializer.rst",
+              "src/itsdangerous/serializer.py",
+              "tests/test_itsdangerous/test_serializer.py"
+            ],
+            "context_chunks": [
+              "docs/serializer.rst:42-86",
+              "src/itsdangerous/serializer.py:354-396",
+              "src/itsdangerous/serializer.py:387-406",
+              "tests/test_itsdangerous/test_serializer.py:87-126"
+            ],
+            "top_score": 1.135079264640808,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.4796249331362629,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.626665273802673,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.626665273802673,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-08",
+          "repo": "itsdangerous",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Where are the tests for timestamp signature expiry?",
+          "expected_files": [
+            "tests/test_itsdangerous/test_timed.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "tests/test_itsdangerous/test_timed.py",
+              "docs/timed.rst",
+              "src/itsdangerous/timed.py",
+              "src/itsdangerous/exc.py",
+              "CHANGES.rst",
+              "tests/test_itsdangerous/test_signer.py",
+              "docs/signer.rst",
+              "src/itsdangerous/signer.py",
+              "docs/concepts.rst",
+              "docs/exceptions.rst"
+            ],
+            "context_files": [
+              "tests/test_itsdangerous/test_timed.py",
+              "docs/timed.rst"
+            ],
+            "context_chunks": [
+              "tests/test_itsdangerous/test_timed.py:42-87",
+              "tests/test_itsdangerous/test_timed.py:1-49",
+              "docs/timed.rst:1-28",
+              "tests/test_itsdangerous/test_timed.py:80-115"
+            ],
+            "top_score": 1.420864224433899,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.9502344167898356,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.9502344167898356,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.9502344167898356,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "itsd-09",
+          "repo": "itsdangerous",
+          "category": "confusable",
+          "answerable": true,
+          "question": "What is the difference between TimedSerializer and TimestampSigner?",
+          "expected_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "tests/test_itsdangerous/test_timed.py",
+              "docs/timed.rst",
+              "CHANGES.rst",
+              "src/itsdangerous/timed.py",
+              "docs/serializer.rst",
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/__init__.py",
+              "tests/test_itsdangerous/test_url_safe.py",
+              "src/itsdangerous/exc.py",
+              "docs/concepts.rst"
+            ],
+            "context_files": [
+              "tests/test_itsdangerous/test_timed.py",
+              "docs/timed.rst",
+              "CHANGES.rst",
+              "src/itsdangerous/timed.py"
+            ],
+            "context_chunks": [
+              "tests/test_itsdangerous/test_timed.py:1-49",
+              "docs/timed.rst:1-28",
+              "CHANGES.rst:44-83",
+              "src/itsdangerous/timed.py:180-220"
+            ],
+            "top_score": -0.22865375876426697,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.27511096828801057,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.3888813863887987,
+            "mrr": 0.25,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "itsd-none-01",
+          "repo": "itsdangerous",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Which function encrypts payloads with AES-GCM?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/url_safe.py",
+              "docs/serializer.rst",
+              "tests/test_itsdangerous/test_serializer.py",
+              "CHANGES.rst",
+              "src/itsdangerous/signer.py",
+              "src/itsdangerous/encoding.py",
+              "docs/concepts.rst",
+              "tests/test_itsdangerous/test_encoding.py",
+              "docs/index.rst"
+            ],
+            "context_files": [
+              "src/itsdangerous/serializer.py",
+              "src/itsdangerous/url_safe.py",
+              "docs/serializer.rst",
+              "tests/test_itsdangerous/test_serializer.py"
+            ],
+            "context_chunks": [
+              "src/itsdangerous/serializer.py:354-396",
+              "src/itsdangerous/url_safe.py:47-83",
+              "docs/serializer.rst:42-86",
+              "tests/test_itsdangerous/test_serializer.py:53-93"
+            ],
+            "top_score": -6.562597274780273
+          }
+        },
+        {
+          "id": "cors-01",
+          "repo": "cors",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does this library decide whether a request origin is allowed? Which function handles it?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "lib/index.js",
+              "test/example-app.js",
+              "test/issue-2.js"
+            ],
+            "context_files": [
+              "test/test.js",
+              "lib/index.js"
+            ],
+            "context_chunks": [
+              "test/test.js:350-403",
+              "lib/index.js:50-105",
+              "lib/index.js:1-60",
+              "test/test.js:231-270"
+            ],
+            "top_score": 1.959695816040039,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "cors-02",
+          "repo": "cors",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What happens on a preflight OPTIONS request, and what does the preflightContinue option do?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "HISTORY.md",
+              "lib/index.js",
+              "test/issue-2.js",
+              "test/example-app.js"
+            ],
+            "context_files": [
+              "test/test.js",
+              "HISTORY.md",
+              "lib/index.js"
+            ],
+            "context_chunks": [
+              "test/test.js:52-113",
+              "HISTORY.md:1-58",
+              "lib/index.js:1-60",
+              "lib/index.js:147-193"
+            ],
+            "top_score": 1.4509704113006592,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.7601875334318685,
+            "mrr": 0.3333333333333333,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "cors-03",
+          "repo": "cors",
+          "category": "single_file",
+          "answerable": true,
+          "question": "What does the test suite check regarding the credentials option?",
+          "expected_files": [
+            "test/test.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "test/issue-2.js",
+              "test/support/env.js",
+              "test/example-app.js",
+              "test/.eslintrc.yml",
+              "test/error-response.js",
+              "HISTORY.md",
+              ".eslintrc.yml"
+            ],
+            "context_files": [
+              "test/test.js"
+            ],
+            "context_chunks": [
+              "test/test.js:634-691",
+              "test/test.js:592-643",
+              "test/test.js:231-270",
+              "test/test.js:196-237"
+            ],
+            "top_score": -2.2286388874053955,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.7601875334318685,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.7601875334318685,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.7601875334318685,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "cors-04",
+          "repo": "cors",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How are the allowed headers configured when none are specified?",
+          "expected_files": [
+            "lib/index.js"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "lib/index.js",
+              "HISTORY.md"
+            ],
+            "context_files": [
+              "test/test.js",
+              "lib/index.js"
+            ],
+            "context_chunks": [
+              "test/test.js:552-598",
+              "test/test.js:509-560",
+              "lib/index.js:50-105",
+              "lib/index.js:100-153"
+            ],
+            "top_score": 6.1681108474731445,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "ndcg@3": 0.8597186998521972,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.8597186998521972,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.8597186998521972,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "cors-none-01",
+          "repo": "cors",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "How does this library rate-limit incoming requests per IP address?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "test/test.js",
+              "lib/index.js",
+              "test/issue-2.js",
+              "test/error-response.js"
+            ],
+            "context_files": [
+              "test/test.js",
+              "lib/index.js"
+            ],
+            "context_chunks": [
+              "test/test.js:396-440",
+              "lib/index.js:100-153",
+              "test/test.js:196-237",
+              "lib/index.js:50-105"
+            ],
+            "top_score": -10.36514663696289
+          }
+        },
+        {
+          "id": "flask-01",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How does the default session interface store the session in a signed cookie?",
+          "expected_files": [
+            "src/flask/sessions.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sessions.py",
+              "docs/api.rst",
+              "docs/config.rst",
+              "src/flask/sansio/app.py",
+              "src/flask/app.py",
+              "docs/web-security.rst",
+              "docs/quickstart.rst",
+              "tests/test_reqctx.py",
+              "src/flask/testing.py",
+              "tests/test_session_interface.py"
+            ],
+            "context_files": [
+              "src/flask/sessions.py",
+              "docs/api.rst",
+              "docs/config.rst"
+            ],
+            "context_chunks": [
+              "src/flask/sessions.py:281-317",
+              "docs/api.rst:57-97",
+              "src/flask/sessions.py:42-80",
+              "docs/config.rst:142-194"
+            ],
+            "top_score": 6.644627571105957,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-02",
+          "repo": "flask",
+          "category": "confusable",
+          "answerable": true,
+          "question": "Where is add_url_rule implemented for the application object itself?",
+          "expected_files": [
+            "src/flask/sansio/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sansio/scaffold.py",
+              "docs/api.rst",
+              "src/flask/sansio/blueprints.py",
+              "docs/patterns/lazyloading.rst",
+              "src/flask/app.py",
+              "CHANGES.rst",
+              "src/flask/helpers.py",
+              "docs/lifecycle.rst",
+              "docs/config.rst",
+              "src/flask/testing.py"
+            ],
+            "context_files": [
+              "src/flask/sansio/scaffold.py",
+              "docs/api.rst"
+            ],
+            "context_chunks": [
+              "src/flask/sansio/scaffold.py:334-378",
+              "src/flask/sansio/scaffold.py:410-450",
+              "docs/api.rst:663-717",
+              "src/flask/sansio/scaffold.py:439-483"
+            ],
+            "top_score": 2.4160852432250977,
+            "recall@1": 0.0,
+            "precision@1": 1.0,
+            "ndcg@1": 0.5,
+            "recall@3": 0.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.38009376671593426,
+            "recall@5": 0.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.38009376671593426,
+            "recall@10": 0.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.38009376671593426,
+            "mrr": 0.0,
+            "context_recall": 0.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-03",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does Config.from_prefixed_env load configuration from environment variables?",
+          "expected_files": [
+            "src/flask/config.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/config.py",
+              "docs/config.rst",
+              "src/flask/app.py",
+              "tests/test_config.py",
+              "src/flask/cli.py",
+              "docs/cli.rst",
+              "docs/tutorial/factory.rst",
+              "tests/static/config.toml",
+              "docs/extensiondev.rst"
+            ],
+            "context_files": [
+              "src/flask/config.py",
+              "docs/config.rst"
+            ],
+            "context_chunks": [
+              "src/flask/config.py:116-148",
+              "docs/config.rst:393-443",
+              "docs/config.rst:481-520",
+              "docs/config.rst:349-398"
+            ],
+            "top_score": 7.131679534912109,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-04",
+          "repo": "flask",
+          "category": "call_flow",
+          "answerable": true,
+          "question": "What happens inside full_dispatch_request when a request is handled?",
+          "expected_files": [
+            "src/flask/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/app.py",
+              "docs/reqcontext.rst",
+              "docs/lifecycle.rst",
+              "docs/views.rst",
+              "docs/config.rst",
+              "src/flask/views.py",
+              "src/flask/sansio/scaffold.py",
+              "docs/patterns/deferredcallbacks.rst",
+              "docs/api.rst",
+              "src/flask/sansio/blueprints.py"
+            ],
+            "context_files": [
+              "src/flask/app.py",
+              "docs/reqcontext.rst",
+              "docs/lifecycle.rst"
+            ],
+            "context_chunks": [
+              "src/flask/app.py:845-879",
+              "docs/reqcontext.rst:100-135",
+              "docs/lifecycle.rst:148-168",
+              "docs/lifecycle.rst:108-133"
+            ],
+            "top_score": 1.222572684288025,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "flask-05",
+          "repo": "flask",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How are blueprints registered on an application, and how is the url_prefix applied?",
+          "expected_files": [
+            "src/flask/sansio/blueprints.py",
+            "src/flask/sansio/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/sansio/blueprints.py",
+              "docs/blueprints.rst",
+              "CHANGES.rst",
+              "src/flask/sansio/scaffold.py",
+              "src/flask/sansio/app.py",
+              "src/flask/app.py",
+              "docs/patterns/urlprocessors.rst",
+              "docs/tutorial/views.rst",
+              "docs/patterns/packages.rst",
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html"
+            ],
+            "context_files": [
+              "src/flask/sansio/blueprints.py",
+              "docs/blueprints.rst"
+            ],
+            "context_chunks": [
+              "src/flask/sansio/blueprints.py:31-75",
+              "docs/blueprints.rst:94-135",
+              "src/flask/sansio/blueprints.py:101-139",
+              "src/flask/sansio/blueprints.py:278-314"
+            ],
+            "top_score": 5.1381144523620605,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.5316519652587917,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "ndcg@5": 0.7373230204909161,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.7373230204909161,
+            "mrr": 1.0,
+            "context_recall": 0.5,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-06",
+          "repo": "flask",
+          "category": "multi_file",
+          "answerable": true,
+          "question": "How does jsonify build a JSON response?",
+          "expected_files": [
+            "src/flask/json/__init__.py",
+            "src/flask/json/provider.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/patterns/javascript.rst",
+              "docs/testing.rst",
+              "docs/quickstart.rst",
+              "src/flask/wrappers.py",
+              "src/flask/app.py",
+              "CHANGES.rst",
+              "src/flask/json/__init__.py",
+              "src/flask/json/provider.py",
+              "tests/typing/typing_route.py",
+              "tests/test_basic.py"
+            ],
+            "context_files": [
+              "docs/patterns/javascript.rst",
+              "docs/testing.rst",
+              "docs/quickstart.rst",
+              "src/flask/wrappers.py"
+            ],
+            "context_chunks": [
+              "docs/patterns/javascript.rst:218-259",
+              "docs/testing.rst:156-202",
+              "docs/quickstart.rst:686-718",
+              "src/flask/wrappers.py:146-174"
+            ],
+            "top_score": 5.161226272583008,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "ndcg@5": 0.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "ndcg@10": 0.39780880120575696,
+            "mrr": 0.14285714285714285,
+            "context_recall": 0.0,
+            "symbol_coverage": 0.5
+          }
+        },
+        {
+          "id": "flask-07",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "Where is the flask run CLI command implemented?",
+          "expected_files": [
+            "src/flask/cli.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/cli.rst",
+              "docs/server.rst",
+              "CHANGES.rst",
+              "src/flask/cli.py",
+              "src/flask/app.py",
+              "docs/shell.rst",
+              "docs/quickstart.rst",
+              "src/flask/__main__.py",
+              "tests/test_apps/cliapp/inner1/__init__.py",
+              "tests/test_apps/cliapp/inner1/inner2/flask.py"
+            ],
+            "context_files": [
+              "docs/cli.rst",
+              "docs/server.rst"
+            ],
+            "context_chunks": [
+              "docs/cli.rst:551-556",
+              "docs/cli.rst:69-109",
+              "docs/server.rst:1-48",
+              "docs/cli.rst:1-41"
+            ],
+            "top_score": 3.4058005809783936,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "ndcg@3": 0.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.43067655807339306,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.43067655807339306,
+            "mrr": 0.25,
+            "context_recall": 0.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-08",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How are unhandled exceptions turned into 500 Internal Server Error responses?",
+          "expected_files": [
+            "src/flask/app.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/app.py",
+              "docs/errorhandling.rst",
+              "docs/reqcontext.rst",
+              "docs/lifecycle.rst",
+              "tests/test_user_error_handler.py",
+              "src/flask/sansio/app.py",
+              "docs/blueprints.rst",
+              "docs/api.rst",
+              "tests/typing/typing_error_handler.py",
+              "src/flask/sansio/scaffold.py"
+            ],
+            "context_files": [
+              "src/flask/app.py",
+              "docs/errorhandling.rst"
+            ],
+            "context_chunks": [
+              "src/flask/app.py:783-820",
+              "docs/errorhandling.rst:160-194",
+              "docs/errorhandling.rst:221-263",
+              "docs/errorhandling.rst:135-164"
+            ],
+            "top_score": 6.50131893157959,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-09",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "How is the application context pushed and popped?",
+          "expected_files": [
+            "src/flask/ctx.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "docs/reqcontext.rst",
+              "src/flask/ctx.py",
+              "docs/appcontext.rst",
+              "src/flask/app.py",
+              "src/flask/sansio/scaffold.py",
+              "docs/api.rst",
+              "tests/test_testing.py",
+              "src/flask/sansio/app.py",
+              "docs/shell.rst",
+              "docs/quickstart.rst"
+            ],
+            "context_files": [
+              "docs/reqcontext.rst",
+              "src/flask/ctx.py"
+            ],
+            "context_chunks": [
+              "docs/reqcontext.rst:100-135",
+              "docs/reqcontext.rst:34-69",
+              "docs/reqcontext.rst:1-39",
+              "src/flask/ctx.py:281-320"
+            ],
+            "top_score": 6.108591079711914,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "ndcg@1": 0.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 0.6309297535714575,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 0.6309297535714575,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 0.6309297535714575,
+            "mrr": 0.5,
+            "context_recall": 1.0,
+            "symbol_coverage": 0.0
+          }
+        },
+        {
+          "id": "flask-10",
+          "repo": "flask",
+          "category": "single_file",
+          "answerable": true,
+          "question": "Which tests cover blueprint URL prefixes?",
+          "expected_files": [
+            "tests/test_blueprints.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "tests/test_blueprints.py",
+              "tests/test_async.py",
+              "src/flask/sansio/blueprints.py",
+              "docs/blueprints.rst",
+              "tests/test_user_error_handler.py",
+              "CHANGES.rst",
+              "tests/test_apps/blueprintapp/apps/frontend/templates/frontend/index.html",
+              "tests/test_apps/blueprintapp/apps/admin/static/css/test.css",
+              "tests/test_apps/blueprintapp/apps/admin/templates/admin/index.html",
+              "src/flask/sansio/app.py"
+            ],
+            "context_files": [
+              "tests/test_blueprints.py",
+              "tests/test_async.py",
+              "src/flask/sansio/blueprints.py"
+            ],
+            "context_chunks": [
+              "tests/test_blueprints.py:94-147",
+              "tests/test_blueprints.py:918-974",
+              "tests/test_async.py:112-145",
+              "src/flask/sansio/blueprints.py:69-107"
+            ],
+            "top_score": 1.6058294773101807,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": null
+          }
+        },
+        {
+          "id": "flask-11",
+          "repo": "flask",
+          "category": "symbol_lookup",
+          "answerable": true,
+          "question": "How does send_from_directory safely serve a file from a directory?",
+          "expected_files": [
+            "src/flask/helpers.py"
+          ],
+          "retrieval": {
+            "ranked_files": [
+              "src/flask/helpers.py",
+              "docs/patterns/fileuploads.rst",
+              "src/flask/app.py",
+              "src/flask/blueprints.py",
+              "CHANGES.rst",
+              "docs/config.rst",
+              "docs/testing.rst",
+              "docs/design.rst",
+              "docs/lifecycle.rst",
+              "docs/quickstart.rst"
+            ],
+            "context_files": [
+              "src/flask/helpers.py",
+              "docs/patterns/fileuploads.rst",
+              "src/flask/app.py"
+            ],
+            "context_chunks": [
+              "src/flask/helpers.py:383-417",
+              "src/flask/helpers.py:501-544",
+              "docs/patterns/fileuploads.rst:87-133",
+              "src/flask/app.py:304-347"
+            ],
+            "top_score": 2.8743784427642822,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "ndcg@1": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "ndcg@3": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "ndcg@5": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "ndcg@10": 1.0,
+            "mrr": 1.0,
+            "context_recall": 1.0,
+            "symbol_coverage": 1.0
+          }
+        },
+        {
+          "id": "flask-none-01",
+          "repo": "flask",
+          "category": "insufficient",
+          "answerable": false,
+          "question": "Where is Flask's built-in ORM query builder implemented?",
+          "expected_files": [],
+          "retrieval": {
+            "ranked_files": [
+              "docs/api.rst",
+              "docs/design.rst",
+              "src/flask/helpers.py",
+              "docs/extensions.rst",
+              "docs/lifecycle.rst",
+              "CHANGES.rst",
+              "docs/patterns/sqlalchemy.rst",
+              "docs/index.rst",
+              "docs/reqcontext.rst",
+              "docs/views.rst"
+            ],
+            "context_files": [
+              "docs/api.rst",
+              "docs/design.rst",
+              "src/flask/helpers.py"
+            ],
+            "context_chunks": [
+              "docs/api.rst:189-244",
+              "docs/design.rst:137-159",
+              "docs/design.rst:212-228",
+              "src/flask/helpers.py:182-218"
+            ],
+            "top_score": -1.2663283348083496
+          }
+        }
+      ]
+    }
+  ]
+}
