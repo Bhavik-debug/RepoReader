@@ -19,10 +19,11 @@ const MONGO = process.env.TEST_MONGODB_URI || `mongodb://localhost:27017/reporea
 const calls = [];
 const engine = {
   baseURL: 'http://engine.test',
-  health: async () => ({ status: 200, data: { status: 'ok' } }),
+  health: async () => ({ status: 200, data: { status: 'ok', qdrant: 'connected', providers: { llm: { model: 'm', key_configured: true } }, provider_errors: {}, privacy: 'p', secret_should_not_leak: 'nvapi-x' } }),
   index: async (body) => { calls.push(['index', body]); return { status: 200, data: { status: 'accepted' } }; },
   remove: async (id) => { calls.push(['remove', id]); return { status: 200, data: { deleted: true } }; },
   file: async (id, params) => { calls.push(['file', id, params]); return params.path === 'missing.js' ? { status: 404, data: { detail: 'File is not part of the indexed repository.' } } : { status: 200, data: { path: params.path, lines: ['x'] } }; },
+  status: async (id) => (id.includes('missing') ? { status: 404, data: { detail: 'no index' } } : { status: 200, data: { files: 3, stats: {} } }),
   architecture: async (id) => ({ status: 200, data: { graph: { repo: id } } }),
   symbols: async () => ({ status: 200, data: { results: [] } }),
   impact: async (id, body) => { calls.push(['impact', id, body]); return { status: 200, data: { target: body } }; },
@@ -240,4 +241,41 @@ test('malformed JSON and unknown routes return JSON errors, with security header
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(r.headers.get('x-powered-by'), null);
   assert.equal((await req('GET', '/api/nope')).status, 404);
+});
+
+test('a previously indexed repository stays queryable while it re-syncs', async (t) => {
+  if (skip) return t.skip('MongoDB not reachable');
+  const u = await userWithToken('henry');
+  const repoId = await readyRepo(u, 'body-parser');
+  const sync = await req('POST', `/api/repos/${repoId}/sync`, { token: u.token, body: {} });
+  assert.equal(sync.json.status, 'INDEXING');
+  const { status, json: s } = await req('POST', '/api/chats', { token: u.token, body: { repoId } });
+  assert.equal(status, 201);
+  assert.equal((await req('POST', `/api/chats/${s.sessionId}/query`, { token: u.token, body: { question: 'still works?' } })).status, 200);
+  // progress ticks are stored, and ignored once the job has finished
+  const cb = `/api/repos/${repoId}/callback`;
+  await req('POST', cb, { headers: { 'X-Engine-Key': ENGINE_KEY }, body: { status: 'INDEXING', progress: { phase: 'embedding', done: 3, total: 9, message: 'x', elapsedS: 1.5, etaS: 4 } } });
+  let r = await req('GET', `/api/repos/${repoId}`, { token: u.token });
+  assert.equal(r.json.progress.etaS, 4);
+  await req('POST', cb, { headers: { 'X-Engine-Key': ENGINE_KEY }, body: { status: 'READY', chunkCount: 3 } });
+  await req('POST', cb, { headers: { 'X-Engine-Key': ENGINE_KEY }, body: { status: 'INDEXING', progress: { phase: 'late' } } });
+  r = await req('GET', `/api/repos/${repoId}`, { token: u.token });
+  assert.equal(r.json.status, 'READY');
+  assert.notEqual(r.json.progress.phase, 'late');
+  // a repo that never finished indexing is not queryable
+  const fresh = await req('POST', '/api/repos/index', { token: u.token, body: { repoUrl: 'https://github.com/expressjs/morgan' } });
+  assert.equal((await req('POST', '/api/chats', { token: u.token, body: { repoId: fresh.json.repoId } })).status, 409);
+});
+
+test('index-status and system-status routes are authenticated and leak nothing extra', async (t) => {
+  if (skip) return t.skip('MongoDB not reachable');
+  const u = await userWithToken('ivy');
+  const repoId = await readyRepo(u, 'cookie-parser');
+  assert.equal((await req('GET', `/api/repos/${repoId}/index-status`)).status, 401);
+  assert.equal((await req('GET', `/api/repos/${repoId}/index-status`, { token: u.token })).json.files, 3);
+  const sys = await req('GET', '/api/system/status', { token: u.token });
+  assert.equal(sys.status, 200);
+  assert.equal(sys.json.providers.llm.model, 'm');
+  assert.ok(!sys.text.includes('nvapi'));
+  assert.equal((await req('GET', '/api/system/status')).status, 401);
 });

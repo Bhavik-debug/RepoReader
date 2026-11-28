@@ -74,6 +74,14 @@ function createApp(config) {
     res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', mongo, engine: engineBody });
   }));
 
+  // Provider configuration for the System page (no secrets: the engine's public view only).
+  app.get('/api/system/status', requireAuth, wrap(async (req, res) => {
+    const r = await engine.health(req.query.probe === '1');
+    if (r.status !== 200) return res.json({ engine: { reachable: false }, mongo: mongoose.connection.readyState === 1 });
+    const { providers, provider_errors: errors, privacy, reachability, qdrant, status } = r.data;
+    res.json({ engine: { reachable: true, status, qdrant }, mongo: mongoose.connection.readyState === 1, providers, errors, privacy, reachability });
+  }));
+
   // -------------------------------------------------------------------------------------- auth ------
   app.post('/api/auth/register', authLimiter, wrap(async (req, res) => {
     const { username, password } = req.body || {};
@@ -105,6 +113,9 @@ function createApp(config) {
   app.get('/api/auth/me', requireAuth, (req, res) => res.json({ user: { id: req.user._id, username: req.user.username } }));
 
   // ----------------------------------------------------------------------------- repositories ------
+  // A repository that has completed at least one index stays queryable while it re-syncs (or after a failed
+  // sync): the engine only commits a new index atomically, so the previous one remains valid meanwhile.
+  const isQueryable = (repo) => repo.status === 'READY' || Boolean(repo.indexedAt);
   const isStale = (repo) => !repo.indexingStartedAt || (Date.now() - new Date(repo.indexingStartedAt).getTime()) > STALE_INDEXING_MS;
 
   async function startIndexing(repository, { githubToken, mode }) {
@@ -180,6 +191,15 @@ function createApp(config) {
     relay(res, await engine.file(repo.repoId, { path: filePath, start: toInt(start), end: toInt(end) }));
   }));
 
+  // Engine-side index state; { missing: true } when the engine has no index (repo must be re-synced).
+  app.get('/api/repos/:repoId/index-status', requireAuth, wrap(async (req, res) => {
+    const repo = await ownedRepo(req, res);
+    if (!repo) return;
+    const r = await engine.status(repo.repoId);
+    if (r.status === 404) return res.json({ missing: true });
+    relay(res, r);
+  }));
+
   app.get('/api/repos/:repoId/architecture', requireAuth, wrap(async (req, res) => {
     const repo = await ownedRepo(req, res);
     if (repo) relay(res, await engine.architecture(repo.repoId));
@@ -214,8 +234,14 @@ function createApp(config) {
     const repo = await Repository.findOne({ repoId: String(req.params.repoId) });
     if (!repo) return res.status(404).json({ error: 'Repository not found' });
     if (status === 'INDEXING') {
-      if (repo.status !== 'INDEXING') return res.json({ success: true, ignored: true });
-      repo.progress = { ...(progress || {}), updatedAt: new Date() };
+      // single atomic update per progress tick; ignored if the job already finished
+      const p = progress || {};
+      const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+      await Repository.updateOne({ _id: repo._id, status: 'INDEXING' }, { $set: { progress: {
+        phase: String(p.phase || '').slice(0, 32), done: num(p.done), total: num(p.total),
+        message: String(p.message || '').slice(0, 200), elapsedS: num(p.elapsedS), etaS: num(p.etaS), updatedAt: new Date(),
+      } } });
+      return res.json({ success: true });
     } else if (status === 'READY') {
       Object.assign(repo, { status: 'READY', errorMessage: undefined, indexedAt: new Date(), chunkCount, fileCount,
         indexStats: stats, progress: { phase: 'done', done: 1, total: 1, message: 'Index ready', updatedAt: new Date() } });
@@ -232,7 +258,7 @@ function createApp(config) {
     if (typeof repoId !== 'string' || !repoId) return res.status(400).json({ error: 'Repository ID is required' });
     const repo = await Repository.findOne({ repoId, userId: req.user._id });
     if (!repo) return res.status(404).json({ error: 'Repository not found' });
-    if (repo.status !== 'READY') return res.status(409).json({ error: 'Repository is not indexed yet' });
+    if (!isQueryable(repo)) return res.status(409).json({ error: 'Repository is not indexed yet' });
     const session = new ChatSession({ sessionId: uuidv4(), repoId, userId: req.user._id,
       title: typeof title === 'string' && title.trim() ? title.slice(0, 80) : 'New Chat Session', messages: [] });
     await session.save();
@@ -278,7 +304,7 @@ function createApp(config) {
     const session = await ChatSession.findOne({ sessionId, userId: req.user._id });
     if (!session) return res.status(404).json({ error: 'Chat session not found' });
     const repo = await Repository.findOne({ repoId: session.repoId, userId: req.user._id });
-    if (!repo || repo.status !== 'READY') return res.status(409).json({ error: 'Repository is not indexed' });
+    if (!repo || !isQueryable(repo)) return res.status(409).json({ error: 'Repository is not indexed' });
 
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);

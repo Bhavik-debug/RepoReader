@@ -20,6 +20,8 @@ const RepositorySchema = new mongoose.Schema({
     done: Number,
     total: Number,
     message: String,
+    elapsedS: Number,
+    etaS: Number,
     updatedAt: Date,
   },
   // Summary of the last successful run (mode, files added/changed/removed, redactions, parsers, model)
