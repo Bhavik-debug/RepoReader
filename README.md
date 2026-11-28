@@ -57,10 +57,14 @@ RepoReader is a retrieval-augmented generation (RAG) system specialised for sour
    passwords, `password = "…"` style literals) are replaced in place. Line numbers are preserved.
 5. **Parse + chunk** (`engine/indexing/`): symbols, imports, calls, HTTP routes, DB models, HTTP client calls and entry
    points are extracted. Chunks follow structure, and every chunk is exactly lines `[start, end]` of the file.
-6. **Incremental**: files are diffed by SHA-256 against the last manifest. Only added/changed files are re-embedded;
-   vectors of changed/removed files are deleted by path. Point ids are deterministic, so retries never duplicate.
-   Changing the embedding model rebuilds into a **new** collection, and the old one is dropped only after success.
-7. Progress (`downloading → parsing → embedding n/N → storing`) is posted to Express and shown in the UI.
+6. **Incremental**: files are fingerprinted by SHA-256 of their raw content plus a pipeline version. Unchanged
+   files are skipped entirely (no redaction, parsing, chunking, embedding or upload). For changed files, chunks whose
+   embedded text is unchanged reuse their stored vector (`emb_sha`), so only new text is embedded. New points are
+   upserted before stale ones are deleted, so the previous index stays queryable during a sync. Point ids are
+   deterministic and deletion keeps only the new ids, so retries and interrupted runs leave no duplicates or orphans.
+   Changing the embedding model or settings rebuilds into a **new** collection, dropping the old one only after success.
+7. Progress (`downloading → extracting → scanning → parsing → embedding n/N with ETA → storing`) is posted to
+   Express (one atomic update per tick) and shown as a stage stepper; per-stage timings are stored with each run.
 
 ### Question flow (`POST /api/chats/:sessionId/query`)
 
@@ -141,6 +145,7 @@ See `.env.example` (it is the documented contract). The essentials:
 | `NVIDIA_API_KEY` | key for chat/embeddings/rerank (server-side only) |
 | `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `LLM_API_BASE_URL`, `LLM_FALLBACK_API_BASE_URL` | generation models/endpoints |
 | `EMBEDDING_PROVIDER` (`local`/`nvidia`), `EMBEDDING_MODEL` | embedding model; changing it re-indexes into a new collection on the next sync |
+| `LOCAL_EMBEDDING_MAX_TOKENS` (256), `EMBEDDING_CONCURRENCY` (2) | local truncation (part of the index version) and parallel hosted embedding requests |
 | `RERANK_PROVIDER` (`local`/`nvidia`/`none`), `RERANK_MODEL` | reranker |
 | `RETRIEVAL_TOP_K`, `CONTEXT_MAX_CHARS`, `MAX_CHUNKS_PER_FILE`, `RETRIEVAL_CANDIDATES` | context budget |
 | `AUTH_SECRET` | JWT signing key (required in production; a random per-process key is used in dev) |
@@ -162,6 +167,7 @@ npm run build         # production frontend build
 npm run smoke         # live end-to-end: register → index → 3 questions (incl. one that must abstain)
 npm run eval          # retrieval evaluation (baseline vs. upgraded configs) → eval/results, eval/reports
 npm run eval:answers  # + answer generation and automated judge (uses NVIDIA API quota)
+npm run bench         # indexing benchmark: cold / no-change sync / edit sync / full re-index per repo
 ```
 
 The engine tests use a deterministic hashing embedder, in-memory Qdrant and mocked HTTP transports, so they need no
@@ -172,17 +178,36 @@ network. Live NVIDIA behaviour is covered by `npm run smoke`, `npm run health` a
 57 hand-labelled questions over 4 pinned repos (2 held out from all design decisions). Every config gets the same
 4-chunk context budget as the baseline.
 
-| | baseline (as shipped) | upgraded default |
-|---|---|---|
-| retrieval MRR / Recall@1 | 0.843 / 0.642 | **0.925 / 0.760** |
-| context text per answer | 5,694 chars | **4,266 chars** |
-| citations valid / grounded in retrieved lines | 96.0% / 91.5% | **100% / 100%** (enforced by the backend) |
-| unsupported claims (automated judge, spot-checked by hand) | 6.6% | **0.8%** |
+| | baseline (as shipped) | default (local only) | hosted on (NVIDIA rerank + local fallback) |
+|---|---|---|---|
+| retrieval MRR / Recall@1 | 0.843 / 0.642 | **0.928 / 0.740** | **0.961 / 0.809** |
+| context recall | 0.887 | 0.917 | 0.946 |
+| context text per answer | 5,694 chars | 4,658 chars | 4,603 chars |
+| citations valid / grounded in retrieved lines | 96.0% / 91.5% | **100% / 100%** (enforced by the backend) | 100% / 100% |
+| unsupported claims (automated judge, spot-checked by hand) | 6.6% (baseline model) | **1.8%** (`super-vl-120b`) | – |
 
 Where it did not help, and why (also in the report): faithfulness with the *same* LLM is unchanged (the gain comes
-from moving to `super-vl-120b`); call-flow questions need more context than 4 chunks; the NVIDIA reranker sometimes
-prefers documentation prose over code; NVIDIA embeddings beat MiniLM alone but add nothing inside the hybrid
-pipeline, so local embeddings remain the default.
+from moving to `super-vl-120b`); call-flow questions need more than 4 chunks; NVIDIA's hosted reranker and
+embedder reject many requests over ordinary code via content screening (handled by fallbacks, and reported);
+NVIDIA embeddings add nothing inside the hybrid pipeline, so local embeddings remain the default.
+**Correction:** an earlier version of this report measured the NVIDIA reranker without its fallback, and 36 of 57
+queries were silently un-reranked. See the correction note in the evaluation doc.
+
+### Indexing performance (full report in [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md))
+
+Profiled first: embedding is ~98% of a cold index on CPU, and everything else is negligible. Measured on Flask
+(213 files, 1,155 chunks), baseline → current default:
+
+| scenario | before | after |
+|---|---|---|
+| cold index | 75.8–81.7 s | **37.0 s** (256-token truncation, validated for no retrieval regression) |
+| re-sync, no changes | 0.69–0.71 s | **0.25 s** (raw-content fingerprint: nothing redacted, parsed or embedded) |
+| sync after editing 3 files | 1.25–1.29 s, 8 chunks embedded | **0.37 s, 4 embedded** (chunk-level vector reuse) |
+| forced full re-index | 75.7–82.6 s | **2.8 s, 0 embedded** (vectors reused by content hash) |
+| peak memory | ~1.7 GB | ~1.0 GB |
+
+Reproduce with `npm run bench`. A previously indexed repository stays queryable while it syncs: new points are
+written before stale ones are removed, and the manifest is the commit point.
 
 ---
 

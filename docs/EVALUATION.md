@@ -3,6 +3,18 @@
 All numbers below come from `eval/results/*.json`, produced by `engine/evaluation/run.py`. Nothing is hand-edited.
 Reproduce with `npm run eval` (retrieval) and `npm run eval:answers` (answers + judge).
 
+## Correction (added on `feature/ui-redesign-indexing-perf`)
+
+The first version of this report evaluated the NVIDIA reranker **without** the local fallback that production
+uses, and did not record per-query failures. Re-checking showed that NVIDIA's hosted reranker returns
+HTTP 422 *"input rejected by content safety screening"* for many requests over ordinary source code (e.g. chunks
+of `backend/server.js`, `engine/main.py`, `frontend/src/App.jsx`), so **36 of 57** `hybrid_nvidia_rerank` queries
+(and the answer evaluation that used that config) ran with no reranker at all. Statements in the first version
+that the NVIDIA reranker "ties the local cross-encoder" and is "faster" were wrong. The harness now (a) wraps the
+NVIDIA reranker exactly as production does (local cross-encoder fallback per query), (b) records which reranker
+scored each query, and (c) reports a `degraded q` count for every config. Corrected results are in
+**Results after indexing optimization** at the end of this document.
+
 ## Method
 
 **Dataset**: `eval/dataset/questions.json`, 57 questions (51 answerable, 6 unanswerable) over 4 repositories
@@ -91,10 +103,10 @@ Held-out repositories only (MRR / context recall):
   2 in itsdangerous) with HTTP 422. The ones identified individually were documentation pages (`docs/serializer.rst`, `docs/api.rst`, `docs/appcontext.rst`, …), which look like false positives; the RepoReader ones were not individually identified. Those chunks fell back to lexical-only. Decision: **keep local
   embeddings as the default** (no quota, no data leaving the machine at index time, equal end quality);
   `EMBEDDING_PROVIDER=nvidia` remains available, with versioned collections so switching is safe.
-- **Reranker** (`nemotron-3.5-rerank-8b` vs local MS-MARCO MiniLM cross-encoder): tie on MRR (0.925 vs 0.925),
-  better R@1 (0.760 vs 0.740), R@3 (0.966 vs 0.956) and symbol coverage (0.930 vs 0.895), slightly lower context
-  recall (0.907 vs 0.917), and **faster** on this machine (1.19 s vs 1.93 s per query, since there is no CPU
-  inference). It is the default when hosted inference is enabled, with the local cross-encoder as automatic fallback.
+- **Reranker** (`nemotron-3.5-rerank-8b`): **see the correction below.** The numbers in the table above for
+  `hybrid_nvidia_rerank` / `hybrid_nvembed_nvidia_rerank` are not a valid measurement of the NVIDIA reranker:
+  in 36 / 27 of 57 queries the hosted endpoint rejected the request and that evaluation silently used the fused
+  order without any reranker.
 
 ### What regressed / failure analysis
 
@@ -116,6 +128,10 @@ Held-out repositories only (MRR / context recall):
 Per-question detail for every config: `eval/reports/retrieval_full.md`.
 
 ## Answer results (`eval/results/answers_full.json`)
+
+> Note: the `hybrid_nvidia_rerank` configs in this table ran with 36 of 57 queries un-reranked (see the correction at
+> the top). The answer-level conclusions were re-checked on the actual default configuration with no degraded
+> queries; see **Answers on the default configuration** at the end.
 
 Three configs, all 57 questions, each answer graded by the automated judge. To separate the effect of the pipeline
 from the effect of the model, the new pipeline was run with the *baseline's* model as well as the new primary model.
@@ -167,3 +183,39 @@ questions, abstention numbers are indicative only.
 
 Not improved: call-flow questions (context too small for 4–5 files), prose-over-code ranking with the NVIDIA reranker,
 and faithfulness on the same model. Each has a concrete next step listed above.
+
+## Results after indexing optimization (`eval/results/retrieval_final.json`)
+
+Same dataset and 4-chunk budget. `_t256` = local embeddings truncated at 256 tokens (the new default, see
+`docs/PERFORMANCE.md`). The NVIDIA config runs exactly as in production: NVIDIA reranker, local cross-encoder
+fallback per query.
+
+| config | R@1 | R@3 | MRR | nDCG@5 | ctx recall | degraded q | reranker that scored the queries |
+|---|---|---|---|---|---|---|---|
+| `legacy_vector_rerank` (baseline) | 0.642 | 0.877 | 0.843 | 0.852 | 0.887 | 0 | local (57) |
+| `hybrid_local_rerank` (512 tokens) | 0.740 | 0.956 | 0.925 | 0.908 | 0.917 | 0 | local (57) |
+| `hybrid_local_rerank_t256` (**default**) | 0.740 | 0.975 | 0.928 | 0.917 | 0.917 | 0 | local (57) |
+| `hybrid_nvidia_rerank_t256` (hosted on) | **0.809** | 0.975 | **0.961** | **0.938** | **0.946** | 0 | NVIDIA 19, local fallback 38 |
+
+Held-out repositories (MRR / context recall): Flask 0.718 / 0.682 (baseline) → 0.848 / 0.864 (default) →
+0.864 / 1.000 (NVIDIA + fallback); itsdangerous 0.806 / 0.944 → 1.000 / 1.000 → 1.000 / 1.000.
+
+- The indexing optimizations (fingerprinting, vector reuse, sorted batching) do not change vectors; the 256-token
+  default changes them and shows **no regression** (MRR 0.925 → 0.928, identical context recall, equal or better
+  on every repository).
+- NVIDIA's content screening rejected **38 of 57** reranking requests on these code repositories. On the 19 it
+  accepted, it improved ranking enough that the mixed configuration is the best measured one (MRR 0.961, R@1
+  0.809). With hosted inference enabled, `RERANK_PROVIDER=nvidia` (with the automatic fallback) is therefore
+  recommended; the shipped default remains `local` because hosted inference is off by default.
+
+## Answers on the default configuration (`eval/results/answers_default.json`)
+
+`hybrid_local_rerank_t256` with `nemotron-3.5-super-vl-120b-a12b`, all 57 questions, 0 degraded queries, automated
+judge `nemotron-3-ultra-550b-a55b` (not human ground truth; see `eval/reports/manual_review.md` for its accuracy):
+
+| answers with citations | citation valid | citation grounded | cited file correct | faithfulness* | unsupported claims* | abstained on unanswerable* | abstained on answerable* |
+|---|---|---|---|---|---|---|---|
+| 93.0% | 100% | 100% | 79.0% | 97.3% | 1.8% | 6/6 (marker used 6/6) | 1/51 |
+
+These confirm the earlier conclusions: the backend enforces citation integrity, and with this model ~98%
+of claims are judged supported (baseline prompt + `lightning-30b`: 92.5% / 6.6% unsupported).

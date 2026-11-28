@@ -19,8 +19,9 @@
     "test:frontend": "npm test --prefix frontend",
     "lint": "cd engine && venv\\Scripts\\ruff check .",
     "build": "npm run build --prefix frontend",
-    "eval": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,ast_vector_rerank,hybrid_local_rerank,hybrid_nvidia_rerank --name latest",
-    "eval:answers": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,hybrid_nvidia_rerank --answers --judge --name answers_latest"
+    "eval": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,hybrid_local_rerank_t256,hybrid_nvidia_rerank_t256 --name latest",
+    "eval:answers": "cd engine && venv\\Scripts\\python -m evaluation.run --configs legacy_vector_rerank,hybrid_local_rerank_t256 --answers --judge --name answers_latest",
+    "bench": "cd engine && venv\\Scripts\\python -m evaluation.bench_index --name latest"
   },
   "devDependencies": {
     "concurrently": "^9.1.0"
