@@ -84,3 +84,7 @@ htmlcov/
 
 # Local logs
 *.log
+
+# Evaluation cache / engine data
+eval/.cache/
+engine/data/
