@@ -1,155 +1,119 @@
-# pylint: disable=missing-module-docstring, missing-class-docstring, logging-fstring-interpolation, broad-exception-caught, line-too-long, too-many-locals, too-many-statements, wrong-import-position, unused-variable, missing-timeout, unused-import
-import os
-import uuid
-import logging
-from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
+"""Qdrant vector store.
 
-logger = logging.getLogger(__name__)
+- One collection per (repository, embedding-model version): `rr_<repo_id>__<embedding_version>`. Vectors from
+  different embedding models can therefore never be mixed; switching models re-indexes into a new collection
+  and drops the old one only after the new one is complete.
+- Point ids are deterministic (uuid5 of repo/path/lines/content hash), so retries never create duplicates.
+- Every search is ALSO filtered by `repo_id` in the payload (defence in depth against cross-repo leakage).
+"""
+from __future__ import annotations
+
+import logging
+
+from qdrant_client import QdrantClient
+from qdrant_client.models import (
+    Distance,
+    FieldCondition,
+    Filter,
+    FilterSelector,
+    MatchAny,
+    MatchValue,
+    PayloadSchemaType,
+    PointStruct,
+    VectorParams,
+)
+
+logger = logging.getLogger("RepoReader.qdrant")
+
+
+def collection_name(repo_id: str, embedding_version: str) -> str:
+    raw = f"rr_{repo_id}__{embedding_version}"
+    return "".join(c if c.isalnum() or c in "_-" else "_" for c in raw)[:250]
+
 
 class QdrantManager:
-    """
-    Manages connections and operations on Qdrant vector database.
-    Supports local in-memory fallback if credentials are not specified.
-    """
-    def __init__(self, host: str = None, api_key: str = None):
-        self.host = host or os.getenv("QDRANT_HOST")
-        self.api_key = api_key or os.getenv("QDRANT_API_KEY")
-
-        if not self.host or self.host == ":memory:":
-            logger.info("Initializing Qdrant client in local IN-MEMORY mode.")
+    def __init__(self, host: str | None = ":memory:", api_key: str | None = None, client: QdrantClient | None = None):
+        self.host = host or ":memory:"
+        if client is not None:
+            self.client = client
+        elif self.host == ":memory:":
+            logger.info("Qdrant: in-memory mode (index is lost on restart)")
             self.client = QdrantClient(":memory:")
         else:
-            logger.info(f"Connecting to Qdrant cluster at {self.host}")
-            self.client = QdrantClient(
-                url=self.host,
-                api_key=self.api_key if self.api_key else None,
-                timeout=30
-            )
+            self.client = QdrantClient(url=self.host, api_key=api_key or None, timeout=30)
 
-    def health(self):
-        """Returns (ok, message). Cheap connectivity probe used by /health and at startup."""
+    def health(self) -> tuple[bool, str]:
         try:
             n = len(self.client.get_collections().collections)
-            return True, f"connected to {self.host or ':memory:'} ({n} collections)"
-        except Exception as e:
-            return False, f"unreachable at {self.host or ':memory:'}: {type(e).__name__}"
+            return True, f"connected ({n} collections)"
+        except Exception as exc:  # noqa: BLE001
+            return False, f"unreachable ({type(exc).__name__})"
 
-    def collection_exists(self, collection_name: str) -> bool:
-        collection_name = self.clean_collection_name(collection_name)
+    def exists(self, name: str) -> bool:
         try:
-            return bool(self.client.collection_exists(collection_name))
-        except Exception:
+            return bool(self.client.collection_exists(name))
+        except Exception:  # noqa: BLE001
             try:
-                self.client.get_collection(collection_name)
+                self.client.get_collection(name)
                 return True
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return False
 
-    def init_collection(self, collection_name: str, vector_size: int = 384, fresh: bool = False):
-        """
-        Creates a collection if it does not exist.
-        fresh=True drops any existing collection first (used when (re)indexing so old chunks are not kept).
-        Default vector_size is 384 (all-MiniLM-L6-v2 output dimension).
-        """
-        # Clean collection name (Qdrant collection name cannot contain spaces or special chars)
-        collection_name = self.clean_collection_name(collection_name) #Makes collection name valid.
-
-        if fresh and self.collection_exists(collection_name):
-            logger.info(f"Dropping existing Qdrant collection '{collection_name}' before re-indexing.")
-            self.client.delete_collection(collection_name)
-
-        try:
-            exists = self.client.collection_exists(collection_name)
-            if not exists:
-                logger.info(f"Creating Qdrant collection: '{collection_name}'")
-                self.client.create_collection(
-                    collection_name=collection_name,
-                    vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE)
-                )
-            else:
-                logger.info(f"Qdrant collection '{collection_name}' already exists.")
-        except Exception as e:
-            # If old Qdrant version doesn't support, then they try this method
-            try:
-                self.client.get_collection(collection_name)
-                logger.info(f"Qdrant collection '{collection_name}' exists.")
-            except Exception:
-                logger.info(f"Creating Qdrant collection: '{collection_name}'")
-                self.client.create_collection(
-                    collection_name=collection_name,
-                    vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE)
-                )
-
-    def clean_collection_name(self, name: str) -> str:
-        """
-        Formats collection names to comply with Qdrant rules (alphanumeric, underscores, hyphens).
-        """
-        # Keep alphanumeric, underscores, hyphens
-        cleaned = "".join([c if c.isalnum() or c in ('_', '-') else '_' for c in name])
-        return cleaned.strip('_')
-
-    def upsert_chunks(self, collection_name: str, chunks: list, embeddings: list):
-        """
-        Upserts a batch of chunks and embeddings into Qdrant (Stores vectors in Qdrant.).
-        """
-        if not chunks or not embeddings:
+    def ensure_collection(self, name: str, dim: int) -> None:
+        if self.exists(name):
+            info = self.client.get_collection(name)
+            size = info.config.params.vectors.size  # type: ignore[union-attr]
+            if size != dim:
+                raise ValueError(f"Collection {name} has dim {size}, expected {dim}")
             return
+        self.client.create_collection(name, vectors_config=VectorParams(size=dim, distance=Distance.COSINE))
+        for field in ("repo_id", "file_path"):
+            try:
+                self.client.create_payload_index(name, field_name=field, field_schema=PayloadSchemaType.KEYWORD)
+            except Exception as exc:  # noqa: BLE001 - not supported by in-memory mode in some versions
+                logger.debug("payload index on %s not created: %s", field, exc)
 
-        collection_name = self.clean_collection_name(collection_name)
-        points = []
+    def drop(self, name: str) -> None:
+        if self.exists(name):
+            self.client.delete_collection(name)
 
-        for chunk, embedding in zip(chunks, embeddings):
-            # Unique ID based on UUID
-            point_id = str(uuid.uuid4())
+    def drop_repo_collections(self, repo_id: str, keep: str | None = None) -> list[str]:
+        prefix = collection_name(repo_id, "")
+        dropped = []
+        for c in self.client.get_collections().collections:
+            if c.name.startswith(prefix) and c.name != keep:
+                self.client.delete_collection(c.name)
+                dropped.append(c.name)
+        return dropped
 
-            payload = {
-                "file_path": chunk["file_path"],
-                "file_name": chunk["file_name"],
-                "raw_code_content": chunk["raw_code_content"],
-                "start_line": chunk["start_line"],
-                "end_line": chunk["end_line"]
-            }
+    def upsert(self, name: str, payloads: list[dict], vectors: list[list[float]]) -> None:
+        if not payloads:
+            return
+        points = [PointStruct(id=p["chunk_id"], vector=v, payload=p) for p, v in zip(payloads, vectors, strict=True)]
+        for i in range(0, len(points), 256):
+            self.client.upsert(name, points=points[i:i + 256], wait=True)
 
-            points.append(
-                PointStruct(
-                    id=point_id,
-                    vector=embedding,
-                    payload=payload
-                )
-            )
+    def delete_files(self, name: str, repo_id: str, file_paths: list[str]) -> None:
+        if not file_paths or not self.exists(name):
+            return
+        for i in range(0, len(file_paths), 200):
+            flt = Filter(must=[FieldCondition(key="repo_id", match=MatchValue(value=repo_id)),
+                               FieldCondition(key="file_path", match=MatchAny(any=file_paths[i:i + 200]))])
+            self.client.delete(name, points_selector=FilterSelector(filter=flt), wait=True)
 
-        logger.info(f"Upserting {len(points)} points into collection '{collection_name}'...")
-        self.client.upsert(
-            collection_name=collection_name,
-            points=points
-        )#stores all vectors
-        logger.info(f"Successfully upserted {len(points)} points.")
+    def search(self, name: str, repo_id: str, vector: list[float], limit: int) -> list[dict]:
+        flt = Filter(must=[FieldCondition(key="repo_id", match=MatchValue(value=repo_id))])
+        hits = self.client.search(name, query_vector=vector, query_filter=flt, limit=limit, with_payload=True)
+        out = []
+        for h in hits:
+            p = dict(h.payload or {})
+            if p.get("repo_id") != repo_id:  # should be impossible given the filter; never trust it blindly
+                continue
+            p["vector_score"] = float(h.score)
+            out.append(p)
+        return out
 
-    def search_similar_chunks(self, collection_name: str, query_vector: list, limit: int = 4) -> list:
-        """
-        Searches for nearest neighbor chunks in Qdrant for a given query vector.(Used during RAG retrieval.)
-        """
-        collection_name = self.clean_collection_name(collection_name)
-        try:
-            results = self.client.search(
-                collection_name=collection_name,
-                query_vector=query_vector,
-                limit=limit
-            )
-
-            # Format results into readable payloads
-            matches = []
-            for res in results:
-                matches.append({
-                    "score": res.score,
-                    "file_path": res.payload.get("file_path"),
-                    "file_name": res.payload.get("file_name"),
-                    "raw_code_content": res.payload.get("raw_code_content"),
-                    "start_line": res.payload.get("start_line"),
-                    "end_line": res.payload.get("end_line")
-                })
-            return matches
-        except Exception as e:
-            logger.error(f"Error searching collection '{collection_name}': {e}")
-            return []
+    def count(self, name: str) -> int:
+        if not self.exists(name):
+            return 0
+        return self.client.count(name, exact=True).count
