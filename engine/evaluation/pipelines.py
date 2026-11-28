@@ -30,7 +30,7 @@ class RetrievalOutput:
 @dataclass
 class AnswerOutput:
     text: str
-    citations: list[dict]              # citations as the system presents them to the user
+    citations: list[dict] | None       # system citations; None = the system has no citation mechanism
     abstained: bool | None = None      # system-declared abstention (None if the system has no such signal)
     meta: dict = field(default_factory=dict)
 
@@ -110,7 +110,7 @@ class LegacyPipeline:
         prompt = legacy.legacy_system_prompt(legacy.legacy_format_context(retrieval.context))
         result = provider.complete([ChatMessage("system", prompt), ChatMessage("user", question)])
         # The legacy UI showed every retrieved chunk as a "source"; the answer cites files in free text.
-        return AnswerOutput(text=result.text, citations=[], abstained=None, meta={"model": result.model})
+        return AnswerOutput(text=result.text, citations=None, abstained=None, meta={"model": result.model})
 
 
 def build_pipeline(name: str, **kwargs: Any):

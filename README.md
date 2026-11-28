@@ -167,6 +167,23 @@ npm run eval:answers  # + answer generation and automated judge (uses NVIDIA API
 The engine tests use a deterministic hashing embedder, in-memory Qdrant and mocked HTTP transports, so they need no
 network. Live NVIDIA behaviour is covered by `npm run smoke`, `npm run health` and the evaluation runs.
 
+### Results (full analysis in [`docs/EVALUATION.md`](docs/EVALUATION.md))
+
+57 hand-labelled questions over 4 pinned repos (2 held out from all design decisions). Every config gets the same
+4-chunk context budget as the baseline.
+
+| | baseline (as shipped) | upgraded default |
+|---|---|---|
+| retrieval MRR / Recall@1 | 0.843 / 0.642 | **0.925 / 0.760** |
+| context text per answer | 5,694 chars | **4,266 chars** |
+| citations valid / grounded in retrieved lines | 96.0% / 91.5% | **100% / 100%** (enforced by the backend) |
+| unsupported claims (automated judge, spot-checked by hand) | 6.6% | **0.8%** |
+
+Where it did not help, and why (also in the report): faithfulness with the *same* LLM is unchanged (the gain comes
+from moving to `super-vl-120b`); call-flow questions need more context than 4 chunks; the NVIDIA reranker sometimes
+prefers documentation prose over code; NVIDIA embeddings beat MiniLM alone but add nothing inside the hybrid
+pipeline, so local embeddings remain the default.
+
 ---
 
 ## Security model

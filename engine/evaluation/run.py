@@ -145,16 +145,16 @@ def summarize(rows: list[dict]) -> dict:
                 "unsupported_claim_rate": unsup / claims if claims else float("nan"),
             }
 
-        def abstained(r):
-            sysflag = r["answer"].get("system_abstained")
-            if sysflag is not None:
-                return sysflag
-            j = r["answer"].get("judge") or {}
-            return j.get("abstained")
-        un = [r for r in with_ans if not r["answerable"] and abstained(r) is not None]
-        an = [r for r in with_ans if r["answerable"] and abstained(r) is not None]
-        s["answers"]["correct_abstention_rate"] = (sum(1 for r in un if abstained(r)) / len(un)) if un else float("nan")
-        s["answers"]["false_abstention_rate"] = (sum(1 for r in an if abstained(r)) / len(an)) if an else float("nan")
+        def judged_abstention(r):
+            return (r["answer"].get("judge") or {}).get("abstained")
+        un = [r for r in with_ans if not r["answerable"] and judged_abstention(r) is not None]
+        an = [r for r in with_ans if r["answerable"] and judged_abstention(r) is not None]
+        # same signal (automated judge) for every config so baseline and new pipeline are comparable
+        s["answers"]["correct_abstention_rate"] = (sum(1 for r in un if judged_abstention(r)) / len(un)) if un else float("nan")
+        s["answers"]["false_abstention_rate"] = (sum(1 for r in an if judged_abstention(r)) / len(an)) if an else float("nan")
+        # machine-readable INSUFFICIENT_CONTEXT marker (new pipeline only; drives the UI notice)
+        unm = [r for r in with_ans if not r["answerable"] and r["answer"].get("system_abstained") is not None]
+        s["answers"]["abstention_marker_rate"] = (sum(1 for r in unm if r["answer"]["system_abstained"]) / len(unm)) if unm else None
     return s
 
 
@@ -182,10 +182,11 @@ def run_config(name: str, questions: list[dict], answers: bool, judge, limit: in
         if answers:
             try:
                 ans = pipe.answer(q["repo"], q["question"], out)
-                presented = ans.citations if ans.citations else M.extract_prose_citations(ans.text)
+                presented = (ans.citations if ans.citations is not None
+                             else M.resolve_prose_citations(M.extract_prose_citations(ans.text), line_counts[q["repo"]]))
                 row["answer"] = {
                     "text": ans.text,
-                    "citation_source": "system" if ans.citations else "prose-extracted",
+                    "citation_source": "system" if ans.citations is not None else "prose-extracted",
                     "citations": presented,
                     "citations_eval": citation_metrics(q, presented, out.context, line_counts[q["repo"]]),
                     "system_abstained": ans.abstained,

@@ -114,3 +114,56 @@ Held-out repositories only (MRR / context recall):
   "BM25 is enough".
 
 Per-question detail for every config: `eval/reports/retrieval_full.md`.
+
+## Answer results (`eval/results/answers_full.json`)
+
+Three configs, all 57 questions, each answer graded by the automated judge. To separate the effect of the pipeline
+from the effect of the model, the new pipeline was run with the *baseline's* model as well as the new primary model.
+
+| config | answers with citations | citation valid | citation grounded | cited file correct | faithfulness\* | unsupported claims\* | abstention\* (6 unanswerable) |
+|---|---|---|---|---|---|---|---|
+| baseline prompt + `lightning-30b` (as shipped) | 91.2% | 96.0% | 91.5% | 79.5% | 92.5% | 6.6% | 4/6 |
+| new pipeline + `lightning-30b` | 77.2% | **100%** | **100%** | 84.8% | 91.1% | 6.8% | 4/6 |
+| new pipeline + `super-vl-120b` (default) | 91.2% | **100%** | **100%** | 79.6% | **98.2%** | **0.8%** | **6/6** |
+
+\* automated LLM judge, **not human ground truth**; see the manual check below.
+
+- *valid* = the cited file exists and the line range is inside it. *grounded* = the cited range overlaps a chunk that
+  was actually in the prompt. For the baseline, citations are file/line mentions extracted from the prose; bare file
+  names are resolved to the unique matching path so the baseline is not penalised for brevity.
+- The **pipeline** guarantees citation integrity: 100% valid and grounded by construction, compared with 4% invalid
+  and 8.5% ungrounded citations in the baseline's free-text references.
+- **Faithfulness did not improve from the pipeline alone.** With the same `lightning-30b` model it is 92.5% vs 91.1%,
+  within noise. The large gain (unsupported claims 6.6% → 0.8%) comes with the move to `super-vl-120b`.
+- `lightning-30b` often ignores the `[S#]` citation protocol (23% of its answers cite nothing). The validator flags
+  these as "uncited" in the UI instead of hiding the problem; `super-vl-120b` follows the protocol.
+- Abstention: manual review shows **all three configs refuse all 6 unanswerable questions in substance**. The
+  difference is the machine-readable `INSUFFICIENT_CONTEXT` marker (super-vl 6/6, lightning 2/6), which the UI
+  uses to show a clear "not enough evidence" notice. The baseline prompt also tells the model to answer off-topic
+  questions from general knowledge after a disclaimer, which the new prompt forbids.
+- No answer needed the fallback model during this run, and no provider errors occurred.
+
+**Scoring bug found and fixed during this evaluation.** The first scoring pass (a) fell back to prose extraction when
+the new pipeline cited nothing and (b) counted bare names like `App.jsx` and code like `res.json()` as invalid file
+citations. That under-reported the new pipeline (92.8%/98.7% valid) *and* the baseline (80.5% valid). Both were
+fixed in `evaluation/metrics.py`/`run.py`, and the stored answers and judge verdicts were rescored deterministically
+with `python -m evaluation.rescore answers_full` (no model calls were repeated).
+
+### How far to trust the judge (`eval/reports/manual_review.md`)
+
+12 sampled claim verdicts were checked by hand against the source. The judge agreed on 9/12, and all 3
+disagreements were the judge marking a claim that *is* in the context as unsupported. It is stricter than a human,
+so unsupported-claim rates are likely overestimates. On abstention it agreed on 14/18. With 6 unanswerable
+questions, abstention numbers are indicative only.
+
+## Summary
+
+| | baseline | upgraded (default config) |
+|---|---|---|
+| retrieval MRR / R@1 (4-chunk context) | 0.843 / 0.642 | 0.925 / 0.760 |
+| context text per answer | 5,694 chars | 4,266 chars |
+| citations pointing at real, retrieved lines | 96.0% valid / 91.5% grounded | 100% / 100% (enforced) |
+| unsupported claims (automated judge) | 6.6% | 0.8% (mostly from the model upgrade) |
+
+Not improved: call-flow questions (context too small for 4–5 files), prose-over-code ranking with the NVIDIA reranker,
+and faithfulness on the same model. Each has a concrete next step listed above.

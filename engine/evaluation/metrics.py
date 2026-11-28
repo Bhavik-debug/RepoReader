@@ -89,6 +89,25 @@ def extract_prose_citations(answer: str) -> list[dict]:
     return out
 
 
+def resolve_prose_citations(cits: list[dict], line_counts: dict[str, int]) -> list[dict]:
+    """Map prose file mentions to repository paths so the baseline is not penalised for writing `App.jsx`
+    instead of `frontend/src/App.jsx`. Bare names that match no file and contain no '/' (e.g. `res.json` from
+    `res.json()`) are not file citations and are dropped; mentions with a '/' that resolve to nothing are
+    kept as-is and therefore score as invalid (fabricated paths)."""
+    out = []
+    for c in cits:
+        fp = c["file_path"].lstrip("./")
+        if fp in line_counts:
+            out.append({**c, "file_path": fp})
+            continue
+        matches = [p for p in line_counts if p.endswith("/" + fp)]
+        if len(matches) == 1:
+            out.append({**c, "file_path": matches[0]})
+        elif "/" in fp:
+            out.append({**c, "file_path": fp})
+    return out
+
+
 def mean(values: Iterable[float]) -> float:
     vals = [v for v in values if v is not None and not (isinstance(v, float) and math.isnan(v))]
     return sum(vals) / len(vals) if vals else float("nan")
