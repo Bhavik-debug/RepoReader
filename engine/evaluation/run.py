@@ -63,6 +63,7 @@ def retrieval_metrics(q: dict, out) -> dict:
         "top_score": out.top_score,
         "context_chars": sum(len(c.get("raw_code_content", "")) for c in out.context),
         "degraded": (out.debug or {}).get("degraded") or [],
+        "reranker": (out.debug or {}).get("reranker"),
     }
     if q["answerable"]:
         for k in KS:
@@ -101,6 +102,10 @@ def summarize(rows: list[dict]) -> dict:
     s: dict = {"n_questions": len(rows), "n_answerable": len(ans)}
     keys = [f"{m}@{k}" for m in ("recall", "precision", "ndcg") for k in KS] + ["mrr", "context_recall", "symbol_coverage"]
     s["context_chars_mean"] = M.mean(r["retrieval"]["context_chars"] for r in rows)
+    # queries where a retrieval component failed and the pipeline degraded (e.g. reranker unavailable)
+    s["degraded_queries"] = sum(1 for r in rows if r["retrieval"].get("degraded"))
+    used = [r["retrieval"].get("reranker") for r in rows if r["retrieval"].get("reranker")]
+    s["reranker_used"] = {k: used.count(k) for k in sorted(set(used))}
     for k in keys:
         s[k] = M.mean(r["retrieval"].get(k) for r in ans)
     by_cat: dict[str, list] = {}

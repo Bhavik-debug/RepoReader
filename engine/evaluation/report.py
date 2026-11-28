@@ -24,14 +24,14 @@ def render_report(results: dict) -> str:
           if results.get("failed_runs") else []),
         "## Retrieval summary (answerable questions)",
         "",
-        "| config | R@1 | R@3 | R@5 | P@3 | MRR | nDCG@5 | ctx recall | symbol cov | ctx chars | retrieve s/q |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| config | R@1 | R@3 | R@5 | P@3 | MRR | nDCG@5 | ctx recall | symbol cov | ctx chars | retrieve s/q | degraded q |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in runs:
         s = r["summary"]
         lines.append(f"| `{r['config']}` | {_f(s['recall@1'])} | {_f(s['recall@3'])} | {_f(s['recall@5'])} | "
                      f"{_f(s['precision@3'])} | {_f(s['mrr'])} | {_f(s['ndcg@5'])} | {_f(s['context_recall'])} | "
-                     f"{_f(s['symbol_coverage'])} | {round(s.get('context_chars_mean') or 0)} | {r['timings'].get('retrieve_mean_s')} |")
+                     f"{_f(s['symbol_coverage'])} | {round(s.get('context_chars_mean') or 0)} | {r['timings'].get('retrieve_mean_s')} | {s.get('degraded_queries', '–')} |")
 
     repos = sorted({k for r in runs for k in r["summary"].get("by_repo", {})})
     if repos:
@@ -45,6 +45,11 @@ def render_report(results: dict) -> str:
             lines.append(f"| `{r['config']}` | " + " | ".join(
                 f"{_f(br[k]['mrr'])} / {_f(br[k]['context_recall'])}" if k in br else "–" for k in repos) + " |")
 
+    mixed = [r for r in runs if len(r["summary"].get("reranker_used") or {}) > 1]
+    if mixed:
+        lines += ["", "**Reranker actually used per query** (NVIDIA falls back to the local cross-encoder when the hosted "
+                  "endpoint rejects the request):", ""]
+        lines += [f"- `{r['config']}`: " + ", ".join(f"{k}: {v}" for k, v in r["summary"]["reranker_used"].items()) for r in mixed]
     cats = sorted({c for r in runs for c in r["summary"]["by_category"]})
     lines += ["", "## Recall@5 / context recall by category", "",
               "| category | n | " + " | ".join(f"`{r['config']}`" for r in runs) + " |",

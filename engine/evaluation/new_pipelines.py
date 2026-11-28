@@ -18,7 +18,7 @@ from indexing.pipeline import index_repository
 from indexing.store import RepoStore
 from providers.embeddings import LocalHFEmbeddingProvider, NvidiaEmbeddingProvider
 from providers.llm import ChatMessage, build_chat_provider
-from providers.rerank import LocalCrossEncoderReranker, NvidiaReranker
+from providers.rerank import FallbackReranker, LocalCrossEncoderReranker, NvidiaReranker
 from retrieval.retriever import HybridRetriever
 from vector_db import QdrantManager
 
@@ -56,7 +56,7 @@ class CachingEmbedder:
 
     def embed_passages(self, texts):
         import hashlib
-        keys = [(self.model_id, hashlib.sha256(t.encode()).hexdigest()) for t in texts]
+        keys = [(self.inner.version, hashlib.sha256(t.encode()).hexdigest()) for t in texts]  # version, not model id: truncation changes vectors
         missing = [i for i, k in enumerate(keys) if k not in _EMB_CACHE]
         if missing:
             vecs = self.inner.embed_passages([texts[i] for i in missing])
@@ -71,6 +71,9 @@ class CachingEmbedder:
 class NewPipeline:
     def __init__(self, name: str, llm_model: str | None = None):
         base = name[:-5] if name.endswith("_prod") else name
+        max_tokens = 512   # explicit in eval names: `_t256` = 256-token truncation (the new default)
+        if base.endswith("_t256"):
+            base, max_tokens = base[:-5], 256
         if base not in CONFIGS:
             raise KeyError(f"Unknown pipeline '{name}'. Known: {', '.join(CONFIGS)} (+ _prod variants)")
         emb, vec, lex, exact, rr = CONFIGS[base]
@@ -82,11 +85,14 @@ class NewPipeline:
         self.llm_model = llm_model
         self.embedder = (NvidiaEmbeddingProvider("nvidia/nemotron-3.5-embed-1b", s.embedding_base_url,
                                                  s.embedding_api_key, s, batch_size=32)
-                         if emb == "nvidia" else LocalHFEmbeddingProvider("sentence-transformers/all-MiniLM-L6-v2"))
+                         if emb == "nvidia" else LocalHFEmbeddingProvider("sentence-transformers/all-MiniLM-L6-v2",
+                                                                          max_tokens=max_tokens))
         self.embedder = CachingEmbedder(self.embedder)
-        self.reranker = {None: None, "local": LocalCrossEncoderReranker("cross-encoder/ms-marco-MiniLM-L-6-v2"),
-                         "nvidia": None}[rr] if rr != "nvidia" else NvidiaReranker(
-                             "nvidia/nemotron-3.5-rerank-8b", s.rerank_url, s.rerank_api_key, s)
+        local_rr = LocalCrossEncoderReranker("cross-encoder/ms-marco-MiniLM-L-6-v2")
+        # NVIDIA rerank is wrapped exactly as in production (local cross-encoder fallback); which model scored
+        # each query is recorded, so a mostly-fallback run cannot pass as an NVIDIA result.
+        self.reranker = {None: None, "local": local_rr}[rr] if rr != "nvidia" else FallbackReranker(
+            NvidiaReranker("nvidia/nemotron-3.5-rerank-8b", s.rerank_url, s.rerank_api_key, s), local_rr)
         self.tmp = tempfile.TemporaryDirectory(prefix="rr_eval_")
         self.store = RepoStore(Path(self.tmp.name))
         self.vstore = QdrantManager(":memory:")
