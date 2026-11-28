@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { AlertTriangle, ArrowUp, FileCode2, Info, Square } from 'lucide-react';
+import { AlertTriangle, ArrowUp, FileCode2, Info, MessageSquare, Square } from 'lucide-react';
 import { api } from '../lib/api';
 import { readSSE } from '../lib/sse';
-import { citationLabel, linkifyMarkers, partitionCitations, splitAbstention, validationWarnings } from '../lib/answer';
-import { EmptyState, Spinner } from './common';
+import { linkifyMarkers, partitionCitations, splitAbstention, validationWarnings } from '../lib/answer';
+import { highlightLines } from '../lib/highlight';
+import { lineRange, splitPath } from '../lib/format';
+import { CopyButton, EmptyState, FilePath, IconButton, Kbd, Spinner } from './ui';
 
 const EXAMPLES = [
   'Where is authentication implemented?',
@@ -12,19 +14,50 @@ const EXAMPLES = [
   'Which files should I read to change how data is stored?',
 ];
 
-function CitationChip({ c, onOpen, dim }) {
+export function Highlighted({ lines, lang }) {
+  const toks = useMemo(() => highlightLines(lines, lang), [lines, lang]);
+  return toks.map((line, i) => (
+    // eslint-disable-next-line react/no-array-index-key
+    <span key={i} className="code-row">{line.map(([t, s], j) => (t ? <span key={j} className={`tk-${t}`}>{s}</span> : s))}{'\n'}</span>
+  ));
+}
+
+function CodeBlock({ children }) {
+  const child = React.Children.toArray(children)[0];
+  const cls = child?.props?.className || '';
+  const lang = (cls.match(/language-([\w-]+)/) || [])[1] || '';
+  const text = String(child?.props?.children ?? '').replace(/\n$/, '');
   return (
-    <button type="button" className={`chip ${dim ? 'chip-dim' : ''}`} onClick={() => onOpen(c)}
-      title={`Open ${citationLabel(c)}`}>
-      <span className="chip-marker">S{c.index}</span>
-      <FileCode2 size={12} aria-hidden="true" />
-      <span className="mono">{citationLabel(c)}</span>
-      {c.symbol_name && <span className="chip-symbol">{c.symbol_name}</span>}
+    <div className="codeblock">
+      <div className="codeblock-head"><span>{lang || 'code'}</span><CopyButton text={text} iconOnly label="Copy code" /></div>
+      <pre><code><Highlighted lines={text.split('\n')} lang={lang} /></code></pre>
+    </div>
+  );
+}
+
+// Inline reference to a backend-validated source: file name + line range (never text from the model).
+function CitationRef({ c, onOpen }) {
+  const { name } = splitPath(c.file_path);
+  return (
+    <button type="button" className="ref" onClick={() => onOpen(c)} title={`${c.file_path} ${lineRange(c.start_line, c.end_line)}${c.symbol_name ? ` · ${c.symbol_name}` : ''}`}>
+      <FileCode2 size={11} aria-hidden="true" />{name}<span className="ref-lines">{lineRange(c.start_line, c.end_line)}</span>
     </button>
   );
 }
 
-function AssistantMessage({ m, onOpen: openOne }) {
+function SourceRow({ c, onOpen, dim }) {
+  return (
+    <li>
+      <button type="button" className={`source-row ${dim ? 'dim' : ''}`} onClick={() => onOpen(c)}>
+        <span className="source-index">{c.index}</span>
+        <FilePath path={c.file_path} lines={lineRange(c.start_line, c.end_line)} />
+        {c.symbol_name && <span className="source-symbol mono">{c.symbol_name}</span>}
+      </button>
+    </li>
+  );
+}
+
+function Answer({ m, onOpen: openOne }) {
   const citations = m.citations || [];
   const onOpen = (c) => openOne(c, citations);
   const { abstained, body } = splitAbstention(m.content);
@@ -36,75 +69,81 @@ function AssistantMessage({ m, onOpen: openOne }) {
 
   const components = {
     a: ({ href, children }) => {
-      if (href?.startsWith('#cite-invalid-')) {
-        return <span className="marker marker-invalid" title="Not a retrieved source">{children}</span>;
-      }
+      if (href?.startsWith('#cite-invalid-')) return <span className="ref ref-invalid" title="Not one of the retrieved sources">unverified source</span>;
       if (href?.startsWith('#cite-')) {
         const c = byIndex.get(parseInt(href.slice(6), 10));
-        return (
-          <button type="button" className="marker" onClick={() => c && onOpen(c)} aria-label={c ? `Source ${citationLabel(c)}` : 'source'}>
-            {children}
-          </button>
-        );
+        return c ? <CitationRef c={c} onOpen={onOpen} /> : <span className="ref">{children}</span>;
       }
       return <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>;
     },
+    pre: CodeBlock,
   };
+  const phase = !m.isStreaming ? null : m.content ? null : (citations.length ? 'Writing the answer…' : 'Searching the codebase…');
 
   return (
-    <article className="msg msg-assistant" aria-label="Answer">
+    <article className="turn-answer" aria-label="Answer" aria-busy={m.isStreaming || undefined}>
       {abstained && (
-        <div className="callout callout-info"><Info size={14} aria-hidden="true" />
-          <strong>Not enough evidence in the indexed code to answer this.</strong>
+        <div className="notice notice-info"><Info size={16} aria-hidden="true" />
+          <div className="notice-body"><strong>Not enough evidence in the indexed code</strong><div>The retrieved sources do not answer this question, so RepoReader is not guessing.</div></div>
         </div>
       )}
+      {phase && <Spinner label={phase} />}
       <div className="markdown">
-        <ReactMarkdown components={components}>{text || (m.isStreaming ? '' : '_No answer._')}</ReactMarkdown>
-        {m.isStreaming && <Spinner size={12} label={m.content ? undefined : m.phase || 'Searching the codebase…'} />}
+        <ReactMarkdown components={components}>{text}</ReactMarkdown>
+        {m.isStreaming && m.content && <span className="caret" aria-hidden="true" />}
       </div>
-      {m.provider?.fallback && <p className="muted small">Answered by fallback model <span className="mono">{m.provider.model}</span> (primary model unavailable).</p>}
+      {m.provider?.fallback && <p className="muted small">Answered by the fallback model <span className="mono">{m.provider.model}</span>; the primary model was unavailable.</p>}
       {warnings.length > 0 && (
-        <div className="callout callout-warn" role="note">
-          <AlertTriangle size={14} aria-hidden="true" />
-          <ul>{warnings.map((w) => <li key={w}><ReactMarkdown>{w}</ReactMarkdown></li>)}</ul>
+        <div className="notice notice-warn" role="note"><AlertTriangle size={16} aria-hidden="true" />
+          <ul className="notice-body">{warnings.map((w) => <li key={w}><ReactMarkdown>{w}</ReactMarkdown></li>)}</ul>
         </div>
       )}
-      {citations.length > 0 && !m.isStreaming && (
+      {!m.isStreaming && citations.length > 0 && (
         <div className="sources">
           {cited.length > 0 && (
             <>
-              <h4>Sources cited</h4>
-              <div className="chips">{cited.map((c) => <CitationChip key={c.index} c={c} onOpen={onOpen} />)}</div>
+              <h3>Sources</h3>
+              <ol className="source-list">{cited.map((c) => <SourceRow key={c.index} c={c} onOpen={onOpen} />)}</ol>
             </>
           )}
           {other.length > 0 && (
             <>
               <button type="button" className="link small" aria-expanded={showOther} onClick={() => setShowOther((v) => !v)}>
-                {showOther ? 'Hide' : 'Show'} {other.length} other retrieved {other.length === 1 ? 'snippet' : 'snippets'}
+                {showOther ? 'Hide' : 'Show'} {other.length} retrieved but not cited
               </button>
-              {showOther && <div className="chips">{other.map((c) => <CitationChip key={c.index} c={c} onOpen={onOpen} dim />)}</div>}
+              {showOther && <ol className="source-list">{other.map((c) => <SourceRow key={c.index} c={c} onOpen={onOpen} dim />)}</ol>}
             </>
           )}
         </div>
+      )}
+      {!m.isStreaming && m.content && !m.error && (
+        <div className="turn-actions"><CopyButton text={m.content} label="Copy answer" /></div>
       )}
     </article>
   );
 }
 
-export default function ChatView({ repo, session, onSessionChanged, onOpenSource }) {
+export default function ChatView({ repo, session, onSessionChanged, onOpenSource, initialQuestion, onConsumeInitial }) {
   const [messages, setMessages] = useState(session?.messages || []);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef(null);
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const stick = useRef(true);
 
   useEffect(() => { setMessages(session?.messages || []); }, [session?.sessionId, session?.messages]);
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
   }, [messages]);
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+  }, [input]);
 
   const updateLast = (fn) => setMessages((prev) => {
     const next = prev.slice();
@@ -116,6 +155,7 @@ export default function ChatView({ repo, session, onSessionChanged, onOpenSource
     if (!question.trim() || streaming || !session) return;
     setInput('');
     setStreaming(true);
+    stick.current = true;
     setMessages((prev) => [...prev, { role: 'user', content: question },
       { role: 'assistant', content: '', citations: [], isStreaming: true }]);
     const controller = new AbortController();
@@ -128,7 +168,7 @@ export default function ChatView({ repo, session, onSessionChanged, onOpenSource
         throw new Error(msg);
       }
       for await (const ev of readSSE(res)) {
-        if (ev.type === 'citations') updateLast((m) => ({ ...m, citations: ev.citations, phase: 'Writing the answer…' }));
+        if (ev.type === 'citations') updateLast((m) => ({ ...m, citations: ev.citations }));
         else if (ev.type === 'token') updateLast((m) => ({ ...m, content: m.content + ev.token }));
         else if (ev.type === 'provider') updateLast((m) => ({ ...m, provider: { model: ev.model, fallback: ev.fallback } }));
         else if (ev.type === 'validation') updateLast((m) => ({ ...m, validation: ev, citations: ev.citations || m.citations }));
@@ -137,7 +177,7 @@ export default function ChatView({ repo, session, onSessionChanged, onOpenSource
       updateLast((m) => ({ ...m, isStreaming: false }));
     } catch (err) {
       if (err.name === 'AbortError') updateLast((m) => ({ ...m, isStreaming: false, content: `${m.content}\n\n_Stopped._` }));
-      else updateLast((m) => ({ ...m, isStreaming: false, content: `❌ ${err.message}`, error: true }));
+      else updateLast((m) => ({ ...m, isStreaming: false, content: `**Could not answer:** ${err.message}`, error: true }));
     } finally {
       setStreaming(false);
       abortRef.current = null;
@@ -146,37 +186,63 @@ export default function ChatView({ repo, session, onSessionChanged, onOpenSource
     }
   };
 
-  if (!session) return <EmptyState title="Preparing chat…"><Spinner /></EmptyState>;
+  // Send a question handed over from another view exactly once. Scheduling + cancelling in the cleanup keeps
+  // this idempotent when React re-runs effects (StrictMode double-mount, fast re-renders).
+  useEffect(() => {
+    if (!initialQuestion || !session || streaming) return undefined;
+    const t = setTimeout(() => {
+      onConsumeInitial?.();
+      ask(initialQuestion);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [initialQuestion, session]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!session) return <div className="page"><Spinner label="Opening chat…" /></div>;
+
+  const turns = [];
+  for (let i = 0; i < messages.length; i += 1) {
+    if (messages[i].role === 'user') turns.push({ q: messages[i], a: messages[i + 1]?.role === 'assistant' ? messages[i + 1] : null, key: i });
+  }
 
   return (
-    <section className="chat" aria-label="Chat">
-      <div className="chat-scroll" ref={listRef} aria-live="polite">
-        {messages.length === 0 ? (
-          <EmptyState title={`Ask about ${repo.owner}/${repo.name}`}>
-            Answers cite the exact files and lines they are based on. Click a source to open it.
-            <span className="examples">
-              {EXAMPLES.map((q) => <button key={q} type="button" className="btn btn-ghost btn-sm" onClick={() => ask(q)}>{q}</button>)}
-            </span>
-          </EmptyState>
-        ) : (
-          messages.map((m, i) => (m.role === 'user'
-            // eslint-disable-next-line react/no-array-index-key
-            ? <div key={i} className="msg msg-user"><p>{m.content}</p></div>
-            // eslint-disable-next-line react/no-array-index-key
-            : <AssistantMessage key={i} m={m} onOpen={onOpenSource} />))
-        )}
+    <section className="chat" aria-label="Ask the repository">
+      <div className="chat-scroll" ref={listRef} onScroll={(e) => {
+        const el = e.currentTarget;
+        stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      }}>
+        <div className="chat-inner" aria-live="polite">
+          {turns.length === 0 ? (
+            <EmptyState icon={MessageSquare} title={`Ask about ${repo.owner}/${repo.name}`}>
+              <p>Answers cite the exact files and lines they are based on, and say so when the code does not contain the answer.</p>
+              <div className="examples">
+                {EXAMPLES.map((q) => <button key={q} type="button" className="quick-item" onClick={() => ask(q)}><MessageSquare size={14} aria-hidden="true" /><span>{q}</span></button>)}
+              </div>
+            </EmptyState>
+          ) : turns.map((t) => (
+            <div key={t.key} className="turn">
+              <h2 className="turn-question">{t.q.content}</h2>
+              {t.a && <Answer m={t.a} onOpen={onOpenSource} />}
+            </div>
+          ))}
+        </div>
       </div>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); ask(input); }}>
-        <label className="sr-only" htmlFor="question">Question</label>
-        <textarea id="question" ref={inputRef} rows={2} value={input} maxLength={2000} disabled={streaming}
-          placeholder="Ask about this codebase (Enter to send, Shift+Enter for a new line)"
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }} />
-        {streaming ? (
-          <button type="button" className="btn btn-icon" onClick={() => abortRef.current?.abort()} aria-label="Stop generating"><Square size={14} /></button>
-        ) : (
-          <button type="submit" className="btn btn-primary btn-icon" disabled={!input.trim()} aria-label="Send question"><ArrowUp size={16} /></button>
-        )}
+        <div className="composer-box">
+          <label className="sr-only" htmlFor="question">Question</label>
+          <textarea id="question" ref={inputRef} rows={1} value={input} maxLength={2000} disabled={streaming}
+            placeholder={`Ask about ${repo.name}…`}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(input); } }} />
+          {streaming ? (
+            <IconButton icon={Square} label="Stop generating" className="composer-send" onClick={() => abortRef.current?.abort()} />
+          ) : (
+            <IconButton icon={ArrowUp} label="Send question" className="composer-send primary" disabled={!input.trim()} onClick={() => ask(input)} />
+          )}
+        </div>
+        <div className="composer-hint">
+          <span><Kbd>Enter</Kbd> to send · <Kbd>Shift</Kbd>+<Kbd>Enter</Kbd> for a new line</span>
+          {input.length > 1600 && <span className={input.length >= 2000 ? 'err' : ''}>{input.length}/2000</span>}
+        </div>
       </form>
     </section>
   );
