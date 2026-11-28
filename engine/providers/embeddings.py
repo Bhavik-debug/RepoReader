@@ -1,0 +1,173 @@
+"""Embedding providers.
+
+There is intentionally NO automatic fallback between embedding models: vectors from different models live
+in different spaces, so mixing them in one collection silently corrupts retrieval. Each provider exposes a
+`version` string that is stored with the index; a mismatch forces a full re-index into a new collection.
+If query embedding fails at question time, retrieval degrades to lexical-only instead (see retrieval/).
+"""
+from __future__ import annotations
+
+import hashlib
+import logging
+import os
+import re
+import threading
+
+import httpx
+
+from config import Settings, is_hosted_url
+from providers.base import ProviderError, RetryPolicy, classify_http_error, enforce_hosted_policy, with_retries
+
+logger = logging.getLogger("RepoReader.embeddings")
+
+
+def _slug(model: str) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", model.lower()).strip("-")
+    return f"{s[:40]}-{hashlib.sha1(model.encode(), usedforsecurity=False).hexdigest()[:6]}"
+
+
+class LocalHFEmbeddingProvider:
+    """Sentence-transformers style bi-encoder on CPU (mean pooling + L2 norm). Nothing leaves the machine."""
+
+    hosted = False
+    _lock = threading.Lock()
+    _cache: dict[str, tuple] = {}
+
+    def __init__(self, model_id: str, batch_size: int = 64):
+        self.model_id = model_id
+        self.batch_size = batch_size
+        self._dim: int | None = None
+
+    @property
+    def version(self) -> str:
+        return f"local-{_slug(self.model_id)}"
+
+    def _load(self):
+        with self._lock:
+            if self.model_id not in self._cache:
+                from transformers import AutoModel, AutoTokenizer
+                logger.info("Loading local embedding model '%s'", self.model_id)
+                try:  # cache first: startup must not depend on huggingface.co being reachable
+                    tok = AutoTokenizer.from_pretrained(self.model_id, local_files_only=True)
+                    model = AutoModel.from_pretrained(self.model_id, local_files_only=True)
+                except Exception:  # noqa: BLE001
+                    tok = AutoTokenizer.from_pretrained(self.model_id)
+                    model = AutoModel.from_pretrained(self.model_id)
+                model.eval()
+                self._cache[self.model_id] = (tok, model)
+            return self._cache[self.model_id]
+
+    def is_loaded(self) -> bool:
+        return self.model_id in self._cache
+
+    def _embed(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        import torch
+        import torch.nn.functional as F
+        tok, model = self._load()
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self.batch_size):
+            enc = tok(texts[i:i + self.batch_size], padding=True, truncation=True, return_tensors="pt")
+            with torch.no_grad():
+                tokens = model(**enc)[0]
+            mask = enc["attention_mask"].unsqueeze(-1).expand(tokens.size()).float()
+            pooled = torch.sum(tokens * mask, 1) / torch.clamp(mask.sum(1), min=1e-9)
+            out.extend(F.normalize(pooled, p=2, dim=1).tolist())
+        self._dim = len(out[0])
+        return out
+
+    # The MiniLM family is symmetric: queries and passages are embedded the same way.
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        return self._embed(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed([text])[0]
+
+    @property
+    def dim(self) -> int:
+        if self._dim is None:
+            self._dim = len(self.embed_query("dimension probe"))
+        return self._dim
+
+
+class NvidiaEmbeddingProvider:
+    """NVIDIA NIM hosted embeddings (OpenAI-compatible /v1/embeddings with NVIDIA's `input_type`).
+
+    Asymmetric retrieval model: repository chunks are embedded with input_type="passage" and user questions
+    with input_type="query". Using the wrong type measurably hurts retrieval.
+    """
+
+    def __init__(self, model: str, base_url: str, api_key: str, settings: Settings, batch_size: int = 32,
+                 transport: httpx.BaseTransport | None = None):
+        enforce_hosted_policy(settings.allow_hosted_inference, is_hosted_url(base_url), f"Embedding model '{model}'", base_url)
+        if not api_key:
+            raise ProviderError("config", "Embedding API key missing (set NVIDIA_API_KEY).")
+        self.model_id = model
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+        self.batch_size = batch_size
+        self.hosted = is_hosted_url(base_url)
+        self.retry = RetryPolicy(max_attempts=4)
+        self._transport = transport
+        self._dim: int | None = None
+
+    @property
+    def version(self) -> str:
+        return f"nvidia-{_slug(self.model_id)}"
+
+    def is_loaded(self) -> bool:
+        return True
+
+    def _call(self, texts: list[str], input_type: str) -> list[list[float]]:
+        payload = {"model": self.model_id, "input": texts, "input_type": input_type,
+                   "encoding_format": "float", "truncate": "END"}
+
+        def call() -> list[list[float]]:
+            with httpx.Client(timeout=httpx.Timeout(60.0, connect=10.0), transport=self._transport) as client:
+                resp = client.post(f"{self.base_url}/embeddings", json=payload,
+                                   headers={"Authorization": f"Bearer {self.api_key}", "Accept": "application/json"})
+            if resp.status_code != 200:
+                raise classify_http_error(resp, "NVIDIA embeddings")
+            try:
+                data = sorted(resp.json()["data"], key=lambda d: d["index"])
+                vectors = [d["embedding"] for d in data]
+            except (ValueError, KeyError, TypeError) as exc:
+                raise ProviderError("bad_response", "NVIDIA embeddings returned a malformed response.") from exc
+            if len(vectors) != len(texts) or any(not v for v in vectors):
+                raise ProviderError("bad_response", "NVIDIA embeddings returned the wrong number of vectors.")
+            return vectors
+
+        return with_retries(call, "NVIDIA embeddings", self.retry)
+
+    def embed_passages(self, texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self.batch_size):
+            out.extend(self._call(texts[i:i + self.batch_size], "passage"))
+        if out:
+            self._dim = len(out[0])
+        return out
+
+    def embed_query(self, text: str) -> list[float]:
+        v = self._call([text], "query")[0]
+        self._dim = len(v)
+        return v
+
+    @property
+    def dim(self) -> int:
+        if self._dim is None:
+            self._dim = len(self.embed_query("dimension probe"))
+        return self._dim
+
+
+def build_embedding_provider(settings: Settings):
+    if settings.embedding_provider == "nvidia":
+        return NvidiaEmbeddingProvider(settings.embedding_model, settings.embedding_base_url,
+                                       settings.embedding_api_key, settings, settings.embedding_batch_size)
+    if settings.embedding_provider == "local":
+        return LocalHFEmbeddingProvider(settings.embedding_model)
+    raise ProviderError("config", f"Unknown EMBEDDING_PROVIDER '{settings.embedding_provider}' (use local|nvidia).")
+
+
+# Silence HF tokenizers fork warning in the threadpool.
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
