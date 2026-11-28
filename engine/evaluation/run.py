@@ -241,8 +241,15 @@ def main(argv: list[str] | None = None) -> int:
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "dataset": os.path.relpath(args.dataset, EVAL_DIR.parent),
         "answers": args.answers, "judge": getattr(judge, "model", None),
-        "runs": [run_config(c.strip(), questions, args.answers, judge, args.limit) for c in args.configs.split(",")],
+        "runs": [],
+        "failed_runs": [],
     }
+    for c in args.configs.split(","):
+        try:
+            results["runs"].append(run_config(c.strip(), questions, args.answers, judge, args.limit))
+        except Exception as exc:  # noqa: BLE001 - record the failure, keep evaluating the other configs
+            logging.exception("config %s failed", c)
+            results["failed_runs"].append({"config": c.strip(), "error": f"{type(exc).__name__}: {exc}"})
     name = args.name or "run_" + dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     (EVAL_DIR / "results").mkdir(parents=True, exist_ok=True)
     (EVAL_DIR / "reports").mkdir(parents=True, exist_ok=True)

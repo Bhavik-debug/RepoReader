@@ -229,3 +229,17 @@ def test_with_retries_policy_never_unbounded():
     with pytest.raises(ProviderError):
         with_retries(fail, "p", RetryPolicy(max_attempts=4), sleep=lambda s: None)
     assert len(n) == 4
+
+
+def test_content_screening_rejection_is_isolated_not_fatal():
+    """NVIDIA rejects a whole batch with 422 if one input is flagged: bisect and drop only that input."""
+    def handler(req):
+        body = json.loads(req.content)
+        if any("FLAGGED" in t for t in body["input"]):
+            return httpx.Response(422, json={"error": {"message": "input rejected by content safety screening"}})
+        return httpx.Response(200, json={"data": [{"index": i, "embedding": [1.0, 0.0]} for i in range(len(body["input"]))]})
+    emb = NvidiaEmbeddingProvider("m", NV, "k", S(), batch_size=8, transport=httpx.MockTransport(handler))
+    texts = [f"chunk {i}" for i in range(10)]
+    texts[5] = "FLAGGED text"
+    out = emb.embed_passages(texts)
+    assert len(out) == 10 and out[5] is None and all(v == [1.0, 0.0] for i, v in enumerate(out) if i != 5)

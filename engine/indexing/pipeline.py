@@ -48,6 +48,7 @@ class IndexStats:
     files_removed: int = 0
     chunks_total: int = 0
     chunks_embedded: int = 0
+    chunks_without_vector: int = 0  # rejected by the embedding provider; still lexically searchable
     redactions: int = 0
     skipped: dict = field(default_factory=dict)
     parsers: dict = field(default_factory=dict)
@@ -133,23 +134,26 @@ def index_repository(repo_id: str, root: Path, *, embedder, vstore: QdrantManage
         stats.parsers[d["parser"]] = stats.parsers.get(d["parser"], 0) + 1
 
     # embed (only new/changed chunks)
-    vectors: list[list[float]] = []
+    vectors: list[list[float] | None] = []
     for i in range(0, len(new_chunks), embed_batch):
         batch = new_chunks[i:i + embed_batch]
         vectors.extend(embedder.embed_passages([c.embedding_text() for c in batch]))
         progress("embedding", min(i + embed_batch, len(new_chunks)), len(new_chunks),
                  f"Embedded {min(i + embed_batch, len(new_chunks))}/{len(new_chunks)} chunks")
-    stats.chunks_embedded = len(new_chunks)
+    stats.chunks_without_vector = sum(1 for v in vectors if v is None)
+    stats.chunks_embedded = len(new_chunks) - stats.chunks_without_vector
 
     # write vectors: delete everything for touched files, then upsert their fresh chunks
     progress("storing", 0, 1, "Writing vectors")
-    if new_chunks:
-        vstore.ensure_collection(new_coll, len(vectors[0]))
+    dim = next((len(v) for v in vectors if v is not None), None)
+    if dim is not None:
+        vstore.ensure_collection(new_coll, dim)
     elif not vstore.exists(new_coll):
         raise IndexingError("No chunks were produced from the repository files.")
     vstore.delete_files(new_coll, repo_id, sorted(changed + removed))
     payloads = [c.payload() for c in new_chunks]
-    vstore.upsert(new_coll, payloads, vectors)
+    with_vec = [(p, v) for p, v in zip(payloads, vectors, strict=True) if v is not None]
+    vstore.upsert(new_coll, [p for p, _ in with_vec], [v for _, v in with_vec])
 
     # chunk catalog + redacted sources
     touched = set(changed) | set(removed)

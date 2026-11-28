@@ -103,7 +103,7 @@ class NewPipeline:
     def index(self, repo: str, root: Path) -> None:
         st = index_repository(repo, root, embedder=self.embedder, vstore=self.vstore, store=self.store, mode="full")
         self.stats[repo] = {"files": st.files_indexed, "chunks": st.chunks_total, "parsers": st.parsers,
-                            "redactions": st.redactions}
+                            "redactions": st.redactions, "chunks_without_vector": st.chunks_without_vector}
 
     def retrieve(self, repo: str, question: str) -> RetrievalOutput:
         r = self.retriever.retrieve(repo, question)

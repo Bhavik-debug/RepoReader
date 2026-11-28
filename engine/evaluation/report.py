@@ -20,6 +20,8 @@ def render_report(results: dict) -> str:
         "`ctx recall` = share of expected files present in the chunks actually placed in the LLM prompt. "
         "`symbol cov` = share of expected identifiers present in that context.",
         "",
+        *(["**Failed configs:** " + "; ".join(f"`{f['config']}` ({f['error']})" for f in results.get("failed_runs", [])), ""]
+          if results.get("failed_runs") else []),
         "## Retrieval summary (answerable questions)",
         "",
         "| config | R@1 | R@3 | R@5 | P@3 | MRR | nDCG@5 | ctx recall | symbol cov | ctx chars | retrieve s/q |",

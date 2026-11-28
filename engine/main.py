@@ -241,7 +241,8 @@ def run_index_job(eng: Engine, req: IndexRequest) -> dict:
         payload = {"status": "READY", "chunkCount": stats.chunks_total, "fileCount": stats.files_indexed,
                    "stats": {"mode": stats.mode, "added": stats.files_added, "changed": stats.files_changed,
                              "removed": stats.files_removed, "unchanged": stats.files_unchanged,
-                             "chunksEmbedded": stats.chunks_embedded, "redactions": stats.redactions,
+                             "chunksEmbedded": stats.chunks_embedded, "chunksWithoutVector": stats.chunks_without_vector,
+                             "redactions": stats.redactions,
                              "skipped": stats.skipped, "parsers": stats.parsers, "durationS": stats.duration_s,
                              "embeddingModel": eng.embedder.model_id}}
         reporter.post(payload, final=True)

@@ -241,3 +241,18 @@ def test_iife_module_pattern_exposes_inner_functions():
 def test_changelogs_are_excluded():
     for name in ("HISTORY.md", "CHANGES.rst", "docs/changelog.md"):
         assert exclusion_reason(name) == "metadata"
+
+
+def test_chunks_rejected_by_embedder_stay_lexically_searchable(sample_repo, store, vstore, settings):
+    from retrieval.retriever import HybridRetriever
+
+    class Picky(FakeEmbedder):
+        def embed_passages(self, texts):
+            return [None if "record_entry" in t else v for t, v in zip(texts, super().embed_passages(texts), strict=True)]
+    emb = Picky()
+    stats = index_repository("repo1", sample_repo, embedder=emb, vstore=vstore, store=store)
+    assert stats.chunks_without_vector >= 1
+    coll = store.load_manifest("repo1")["collection"]
+    assert vstore.count(coll) == stats.chunks_total - stats.chunks_without_vector
+    res = HybridRetriever(settings, store, vstore, emb, None).retrieve("repo1", "where is record_entry defined?")
+    assert res.context[0]["file_path"] == "engine/ledger.py"

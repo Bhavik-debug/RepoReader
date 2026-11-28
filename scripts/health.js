@@ -67,5 +67,5 @@ const get = (url, ms = 8000, headers = {}) => fetch(url, { signal: AbortSignal.t
     return 'serving';
   });
   console.log(ok ? '\nALL GOOD - ready to demo.' : '\nSomething is down - see README "Troubleshooting".');
-  process.exit(ok ? 0 : 1);
+  process.exitCode = ok ? 0 : 1; // not process.exit(): pending abort timers trip a libuv assertion on Windows
 })();

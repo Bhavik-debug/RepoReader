@@ -140,12 +140,29 @@ class NvidiaEmbeddingProvider:
 
         return with_retries(call, "NVIDIA embeddings", self.retry)
 
-    def embed_passages(self, texts: list[str]) -> list[list[float]]:
-        out: list[list[float]] = []
+    def _embed_isolating(self, texts: list[str]) -> list[list[float] | None]:
+        """NVIDIA's hosted endpoint screens content and rejects the WHOLE batch (HTTP 422) if any input is
+        flagged. Bisect to isolate the flagged input(s); they get no vector (None) instead of failing the
+        entire indexing job. Callers keep such chunks searchable lexically."""
+        try:
+            return list(self._call(texts, "passage"))
+        except ProviderError as err:
+            if err.status != 422:
+                raise
+            if len(texts) == 1:
+                logger.warning("One chunk was rejected by the embedding provider's content screening; "
+                               "it will be searchable lexically only.")
+                return [None]
+            mid = len(texts) // 2
+            return self._embed_isolating(texts[:mid]) + self._embed_isolating(texts[mid:])
+
+    def embed_passages(self, texts: list[str]) -> list[list[float] | None]:
+        out: list[list[float] | None] = []
         for i in range(0, len(texts), self.batch_size):
-            out.extend(self._call(texts[i:i + self.batch_size], "passage"))
-        if out:
-            self._dim = len(out[0])
+            out.extend(self._embed_isolating(texts[i:i + self.batch_size]))
+        first = next((v for v in out if v is not None), None)
+        if first is not None:
+            self._dim = len(first)
         return out
 
     def embed_query(self, text: str) -> list[float]:
