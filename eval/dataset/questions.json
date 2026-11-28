@@ -1,0 +1,836 @@
+{
+ "_comment": "Hand-labelled RepoReader evaluation set. expected_files = files a correct answer must draw on (recall is measured against these). related_files = acceptable supporting files (count as relevant for precision, not required for recall). expected_symbols = identifiers whose definition should appear in the retrieved context. answerable=false means the repository does not contain the answer and the system should abstain. Labels were written by reading the fixture source at the pinned versions in eval/fixtures.json.",
+ "version": 1,
+ "questions": [
+  {
+   "id": "rr-auth-01",
+   "repo": "reporeader",
+   "category": "multi_file",
+   "question": "Where is user authentication implemented?",
+   "expected_files": [
+    "backend/server.js",
+    "backend/models/User.js"
+   ],
+   "related_files": [
+    "frontend/src/App.jsx"
+   ],
+   "expected_symbols": [
+    "requireAuth",
+    "validatePassword"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-auth-02",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How are user passwords hashed and verified?",
+   "expected_files": [
+    "backend/models/User.js"
+   ],
+   "related_files": [
+    "backend/server.js"
+   ],
+   "expected_symbols": [
+    "setPassword",
+    "validatePassword"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-api-01",
+   "repo": "reporeader",
+   "category": "api_flow",
+   "question": "How does the frontend call the chat query API and read the streamed response?",
+   "expected_files": [
+    "frontend/src/App.jsx",
+    "backend/server.js"
+   ],
+   "related_files": [
+    "engine/main.py"
+   ],
+   "expected_symbols": [
+    "handleQuerySubmit"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-api-02",
+   "repo": "reporeader",
+   "category": "api_flow",
+   "question": "Which Express route triggers repository indexing and how does the request reach the Python engine?",
+   "expected_files": [
+    "backend/server.js",
+    "engine/main.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "index_repo"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-api-03",
+   "repo": "reporeader",
+   "category": "api_flow",
+   "question": "How does the AI engine report indexing completion or failure back to the backend?",
+   "expected_files": [
+    "engine/main.py",
+    "backend/server.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "post_callback"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-db-01",
+   "repo": "reporeader",
+   "category": "db_model",
+   "question": "What fields does the Repository Mongoose model store?",
+   "expected_files": [
+    "backend/models/Repository.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "RepositorySchema"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-db-02",
+   "repo": "reporeader",
+   "category": "db_model",
+   "question": "Where is the ChatSession model used?",
+   "expected_files": [
+    "backend/server.js",
+    "backend/models/ChatSession.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "appendTurn"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-db-03",
+   "repo": "reporeader",
+   "category": "db_model",
+   "question": "How are chat messages saved to MongoDB after an answer finishes streaming?",
+   "expected_files": [
+    "backend/server.js"
+   ],
+   "related_files": [
+    "backend/models/ChatSession.js"
+   ],
+   "expected_symbols": [
+    "appendTurn"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ing-01",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How is a GitHub repository downloaded, and what happens for private repositories?",
+   "expected_files": [
+    "engine/downloader.py"
+   ],
+   "related_files": [
+    "engine/main.py"
+   ],
+   "expected_symbols": [
+    "download_github_zip"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ing-02",
+   "repo": "reporeader",
+   "category": "symbol_lookup",
+   "question": "How does the chunker split a file into chunks with line numbers?",
+   "expected_files": [
+    "engine/chunker.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "chunk_file"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ing-03",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "Which files and directories are skipped during indexing?",
+   "expected_files": [
+    "engine/chunker.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "is_valid_file"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ing-04",
+   "repo": "reporeader",
+   "category": "symbol_lookup",
+   "question": "Which function generates embeddings and which model does it use?",
+   "expected_files": [
+    "engine/embedder.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "embed_batch"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ret-01",
+   "repo": "reporeader",
+   "category": "multi_file",
+   "question": "How are retrieved chunks reranked before they are sent to the LLM?",
+   "expected_files": [
+    "engine/reranker.py",
+    "engine/main.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "rerank"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ret-02",
+   "repo": "reporeader",
+   "category": "symbol_lookup",
+   "question": "How does the engine search Qdrant for similar chunks?",
+   "expected_files": [
+    "engine/vector_db.py"
+   ],
+   "related_files": [
+    "engine/main.py"
+   ],
+   "expected_symbols": [
+    "search_similar_chunks"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ret-03",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How is a Qdrant collection created or reset before re-indexing?",
+   "expected_files": [
+    "engine/vector_db.py"
+   ],
+   "related_files": [
+    "engine/main.py"
+   ],
+   "expected_symbols": [
+    "init_collection"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ops-01",
+   "repo": "reporeader",
+   "category": "confusable",
+   "question": "What does the backend /health endpoint report?",
+   "expected_files": [
+    "backend/server.js"
+   ],
+   "related_files": [
+    "engine/main.py",
+    "scripts/health.js"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "rr-ops-02",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How are repositories stuck in INDEXING handled when the backend restarts?",
+   "expected_files": [
+    "backend/server.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "isStaleIndexing"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-fe-01",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How does the Vite dev server proxy /api requests to the backend?",
+   "expected_files": [
+    "frontend/vite.config.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "rr-llm-01",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How is the system prompt for the LLM constructed?",
+   "expected_files": [
+    "engine/main.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "chat_query"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-llm-02",
+   "repo": "reporeader",
+   "category": "symbol_lookup",
+   "question": "How are LLM provider errors converted into user-facing messages?",
+   "expected_files": [
+    "engine/main.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "friendly_llm_error"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-fe-02",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "How does the frontend poll for repository indexing status?",
+   "expected_files": [
+    "frontend/src/App.jsx"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "fetchRepos"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-ops-03",
+   "repo": "reporeader",
+   "category": "single_file",
+   "question": "What does the free-ports script do?",
+   "expected_files": [
+    "scripts/free-ports.js"
+   ],
+   "related_files": [
+    "package.json"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "rr-arch-01",
+   "repo": "reporeader",
+   "category": "architecture",
+   "question": "Which files should I inspect to change how source citations are shown to the user?",
+   "expected_files": [
+    "frontend/src/App.jsx",
+    "engine/main.py"
+   ],
+   "related_files": [
+    "backend/models/ChatSession.js",
+    "frontend/src/index.css",
+    "backend/server.js"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "rr-arch-02",
+   "repo": "reporeader",
+   "category": "architecture",
+   "question": "Where are the Docker services for MongoDB and Qdrant defined?",
+   "expected_files": [
+    "docker-compose.yml"
+   ],
+   "related_files": [
+    "package.json"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "rr-arch-03",
+   "repo": "reporeader",
+   "category": "call_flow",
+   "question": "What happens after run_indexing_pipeline is called?",
+   "expected_files": [
+    "engine/main.py",
+    "engine/downloader.py",
+    "engine/chunker.py",
+    "engine/vector_db.py"
+   ],
+   "related_files": [
+    "engine/embedder.py",
+    "backend/server.js"
+   ],
+   "expected_symbols": [
+    "run_indexing_pipeline"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-conf-01",
+   "repo": "reporeader",
+   "category": "confusable",
+   "question": "Where is the backend's parseGithubUrl function and what does it return?",
+   "expected_files": [
+    "backend/server.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "parseGithubUrl"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-conf-02",
+   "repo": "reporeader",
+   "category": "confusable",
+   "question": "Where is parse_github_ref defined and what does it extract?",
+   "expected_files": [
+    "engine/downloader.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "parse_github_ref"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "rr-none-01",
+   "repo": "reporeader",
+   "category": "insufficient",
+   "question": "Which function handles Stripe payment settlement?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  },
+  {
+   "id": "rr-none-02",
+   "repo": "reporeader",
+   "category": "insufficient",
+   "question": "Where are the GraphQL resolvers defined?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  },
+  {
+   "id": "rr-none-03",
+   "repo": "reporeader",
+   "category": "insufficient",
+   "question": "How does RepoReader send password reset emails?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  },
+  {
+   "id": "itsd-01",
+   "repo": "itsdangerous",
+   "category": "symbol_lookup",
+   "question": "How does Signer derive the signing key from the secret key?",
+   "expected_files": [
+    "src/itsdangerous/signer.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "derive_key"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-02",
+   "repo": "itsdangerous",
+   "category": "multi_file",
+   "question": "Which code checks that a timestamped signature has not expired, and what is raised when it has?",
+   "expected_files": [
+    "src/itsdangerous/timed.py",
+    "src/itsdangerous/exc.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "unsign",
+    "SignatureExpired"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-03",
+   "repo": "itsdangerous",
+   "category": "single_file",
+   "question": "How does the URL-safe serializer compress payloads?",
+   "expected_files": [
+    "src/itsdangerous/url_safe.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "dump_payload"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-04",
+   "repo": "itsdangerous",
+   "category": "multi_file",
+   "question": "What exception is raised when a payload cannot be decoded during loading?",
+   "expected_files": [
+    "src/itsdangerous/exc.py",
+    "src/itsdangerous/serializer.py"
+   ],
+   "related_files": [
+    "src/itsdangerous/url_safe.py"
+   ],
+   "expected_symbols": [
+    "BadPayload",
+    "load_payload"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-05",
+   "repo": "itsdangerous",
+   "category": "multi_file",
+   "question": "How is key rotation with multiple secret keys supported?",
+   "expected_files": [
+    "src/itsdangerous/signer.py",
+    "src/itsdangerous/serializer.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "_make_keys_list",
+    "iter_unsigners"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-06",
+   "repo": "itsdangerous",
+   "category": "symbol_lookup",
+   "question": "How is base64 decoding implemented and what error does it raise on invalid input?",
+   "expected_files": [
+    "src/itsdangerous/encoding.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "base64_decode"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-07",
+   "repo": "itsdangerous",
+   "category": "confusable",
+   "question": "What does loads_unsafe do and when should it be used?",
+   "expected_files": [
+    "src/itsdangerous/serializer.py"
+   ],
+   "related_files": [
+    "src/itsdangerous/timed.py"
+   ],
+   "expected_symbols": [
+    "loads_unsafe"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-08",
+   "repo": "itsdangerous",
+   "category": "single_file",
+   "question": "Where are the tests for timestamp signature expiry?",
+   "expected_files": [
+    "tests/test_itsdangerous/test_timed.py"
+   ],
+   "related_files": [
+    "src/itsdangerous/timed.py"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "itsd-09",
+   "repo": "itsdangerous",
+   "category": "confusable",
+   "question": "What is the difference between TimedSerializer and TimestampSigner?",
+   "expected_files": [
+    "src/itsdangerous/timed.py"
+   ],
+   "related_files": [
+    "src/itsdangerous/serializer.py",
+    "src/itsdangerous/signer.py"
+   ],
+   "expected_symbols": [
+    "TimedSerializer",
+    "TimestampSigner"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "itsd-none-01",
+   "repo": "itsdangerous",
+   "category": "insufficient",
+   "question": "Which function encrypts payloads with AES-GCM?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  },
+  {
+   "id": "cors-01",
+   "repo": "cors",
+   "category": "symbol_lookup",
+   "question": "How does this library decide whether a request origin is allowed? Which function handles it?",
+   "expected_files": [
+    "lib/index.js"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "isOriginAllowed"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "cors-02",
+   "repo": "cors",
+   "category": "single_file",
+   "question": "What happens on a preflight OPTIONS request, and what does the preflightContinue option do?",
+   "expected_files": [
+    "lib/index.js"
+   ],
+   "related_files": [
+    "test/test.js"
+   ],
+   "expected_symbols": [
+    "preflightContinue"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "cors-03",
+   "repo": "cors",
+   "category": "single_file",
+   "question": "What does the test suite check regarding the credentials option?",
+   "expected_files": [
+    "test/test.js"
+   ],
+   "related_files": [
+    "lib/index.js"
+   ],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "cors-04",
+   "repo": "cors",
+   "category": "symbol_lookup",
+   "question": "How are the allowed headers configured when none are specified?",
+   "expected_files": [
+    "lib/index.js"
+   ],
+   "related_files": [
+    "test/test.js"
+   ],
+   "expected_symbols": [
+    "configureAllowedHeaders"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "cors-none-01",
+   "repo": "cors",
+   "category": "insufficient",
+   "question": "How does this library rate-limit incoming requests per IP address?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  },
+  {
+   "id": "flask-01",
+   "repo": "flask",
+   "category": "single_file",
+   "question": "How does the default session interface store the session in a signed cookie?",
+   "expected_files": [
+    "src/flask/sessions.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "SecureCookieSessionInterface",
+    "get_signing_serializer"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-02",
+   "repo": "flask",
+   "category": "confusable",
+   "question": "Where is add_url_rule implemented for the application object itself?",
+   "expected_files": [
+    "src/flask/sansio/app.py"
+   ],
+   "related_files": [
+    "src/flask/sansio/scaffold.py"
+   ],
+   "expected_symbols": [
+    "add_url_rule"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-03",
+   "repo": "flask",
+   "category": "symbol_lookup",
+   "question": "How does Config.from_prefixed_env load configuration from environment variables?",
+   "expected_files": [
+    "src/flask/config.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "from_prefixed_env"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-04",
+   "repo": "flask",
+   "category": "call_flow",
+   "question": "What happens inside full_dispatch_request when a request is handled?",
+   "expected_files": [
+    "src/flask/app.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "full_dispatch_request",
+    "finalize_request"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-05",
+   "repo": "flask",
+   "category": "multi_file",
+   "question": "How are blueprints registered on an application, and how is the url_prefix applied?",
+   "expected_files": [
+    "src/flask/sansio/blueprints.py",
+    "src/flask/sansio/app.py"
+   ],
+   "related_files": [
+    "src/flask/blueprints.py"
+   ],
+   "expected_symbols": [
+    "BlueprintSetupState",
+    "register_blueprint"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-06",
+   "repo": "flask",
+   "category": "multi_file",
+   "question": "How does jsonify build a JSON response?",
+   "expected_files": [
+    "src/flask/json/__init__.py",
+    "src/flask/json/provider.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "jsonify",
+    "DefaultJSONProvider"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-07",
+   "repo": "flask",
+   "category": "symbol_lookup",
+   "question": "Where is the flask run CLI command implemented?",
+   "expected_files": [
+    "src/flask/cli.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "run_command"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-08",
+   "repo": "flask",
+   "category": "single_file",
+   "question": "How are unhandled exceptions turned into 500 Internal Server Error responses?",
+   "expected_files": [
+    "src/flask/app.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "handle_exception"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-09",
+   "repo": "flask",
+   "category": "single_file",
+   "question": "How is the application context pushed and popped?",
+   "expected_files": [
+    "src/flask/ctx.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "AppContext"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-10",
+   "repo": "flask",
+   "category": "single_file",
+   "question": "Which tests cover blueprint URL prefixes?",
+   "expected_files": [
+    "tests/test_blueprints.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": true
+  },
+  {
+   "id": "flask-11",
+   "repo": "flask",
+   "category": "symbol_lookup",
+   "question": "How does send_from_directory safely serve a file from a directory?",
+   "expected_files": [
+    "src/flask/helpers.py"
+   ],
+   "related_files": [],
+   "expected_symbols": [
+    "send_from_directory"
+   ],
+   "answerable": true
+  },
+  {
+   "id": "flask-none-01",
+   "repo": "flask",
+   "category": "insufficient",
+   "question": "Where is Flask's built-in ORM query builder implemented?",
+   "expected_files": [],
+   "related_files": [],
+   "expected_symbols": [],
+   "answerable": false
+  }
+ ]
+}

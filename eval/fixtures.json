@@ -1,0 +1,28 @@
+{
+  "_comment": "Pinned repositories used by the RAG evaluation. Each is materialised into eval/.cache/ by engine/evaluation/fixtures.py. 'git_archive' fixtures come from this repository's own history (no network); 'url' fixtures are verified against sha256 when set.",
+  "fixtures": {
+    "reporeader": {
+      "kind": "git_archive",
+      "commit": "3a3f020",
+      "description": "RepoReader itself at the pre-upgrade snapshot: Express + Mongoose backend, FastAPI engine, React frontend."
+    },
+    "itsdangerous": {
+      "kind": "url",
+      "url": "https://github.com/pallets/itsdangerous/archive/refs/tags/2.2.0.zip",
+      "sha256": null,
+      "description": "pallets/itsdangerous 2.2.0 (Python library with several similarly named classes)."
+    },
+    "cors": {
+      "kind": "url",
+      "url": "https://github.com/expressjs/cors/archive/refs/tags/v2.8.5.zip",
+      "sha256": null,
+      "description": "expressjs/cors 2.8.5 (small JS library, implementation vs. large test file)."
+    },
+    "flask": {
+      "kind": "url",
+      "url": "https://github.com/pallets/flask/archive/refs/tags/3.0.3.zip",
+      "sha256": null,
+      "description": "pallets/flask 3.0.3 (~250 files: library, sansio layer with same-named methods, large docs and test suites)."
+    }
+  }
+}
