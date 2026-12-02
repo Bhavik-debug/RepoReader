@@ -1,0 +1,624 @@
+{
+  "name": "baseline",
+  "generated_at": "2026-11-28T12:13:55+00:00",
+  "git": "3714e8b",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "batch_size": 64,
+  "qdrant": "http://localhost:6333",
+  "repos": [
+    {
+      "repo": "cors",
+      "download_s": 1.048,
+      "extract_s": 0.013,
+      "cold": {
+        "mode": "full",
+        "wall_s": 3.278,
+        "files": 10,
+        "chunks": 42,
+        "added": 10,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0,
+        "chunks_embedded": 42,
+        "ms_per_file": 327.77,
+        "ms_per_chunk": 78.04,
+        "perf": {
+          "total_s": 3.277,
+          "stages_s": {
+            "discover": 0.003,
+            "read": 0.001,
+            "redact": 0.009,
+            "diff": 0.0,
+            "parse": 0.016,
+            "chunk": 0.001,
+            "embed": 2.779,
+            "vector_upsert": 0.041,
+            "vector_delete": 0.0,
+            "catalog": 0.017,
+            "graph": 0.002,
+            "manifest": 0.001,
+            "finalize": 0.025
+          },
+          "counts": {
+            "chunks_created": 42,
+            "chunks_embedded": 42,
+            "chunks_reused": 0,
+            "embed_requests": 1,
+            "files_ignored": 5,
+            "files_indexed": 10,
+            "files_parsed": 10,
+            "files_seen": 15
+          },
+          "embed_batches": {
+            "n": 1,
+            "mean_s": 2.779,
+            "max_s": 2.779
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "resync": {
+        "mode": "incremental",
+        "wall_s": 0.05,
+        "files": 10,
+        "chunks": 42,
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 10,
+        "chunks_embedded": 0,
+        "ms_per_file": 4.96,
+        "ms_per_chunk": 1.18,
+        "perf": {
+          "total_s": 0.049,
+          "stages_s": {
+            "discover": 0.002,
+            "read": 0.001,
+            "redact": 0.009,
+            "diff": 0.0,
+            "vector_upsert": 0.0,
+            "vector_delete": 0.0,
+            "catalog": 0.002,
+            "graph": 0.002,
+            "manifest": 0.001,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 0,
+            "chunks_embedded": 0,
+            "chunks_reused": 42,
+            "embed_requests": 0,
+            "files_ignored": 5,
+            "files_indexed": 10,
+            "files_parsed": 0,
+            "files_seen": 15
+          },
+          "embed_batches": {
+            "n": 0,
+            "mean_s": null,
+            "max_s": null
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "changes": {
+        "edited": 3,
+        "deleted": 1,
+        "added": 1
+      },
+      "edit": {
+        "mode": "incremental",
+        "wall_s": 1.196,
+        "files": 10,
+        "chunks": 40,
+        "added": 1,
+        "changed": 3,
+        "removed": 1,
+        "unchanged": 6,
+        "chunks_embedded": 16,
+        "ms_per_file": 119.58,
+        "ms_per_chunk": 29.9,
+        "perf": {
+          "total_s": 1.195,
+          "stages_s": {
+            "discover": 0.002,
+            "read": 0.001,
+            "redact": 0.008,
+            "diff": 0.0,
+            "parse": 0.004,
+            "chunk": 0.0,
+            "embed": 1.04,
+            "vector_upsert": 0.016,
+            "vector_delete": 0.057,
+            "catalog": 0.01,
+            "graph": 0.004,
+            "manifest": 0.001,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 16,
+            "chunks_embedded": 16,
+            "chunks_reused": 24,
+            "embed_requests": 1,
+            "files_ignored": 5,
+            "files_indexed": 10,
+            "files_parsed": 4,
+            "files_seen": 15
+          },
+          "embed_batches": {
+            "n": 1,
+            "mean_s": 1.04,
+            "max_s": 1.04
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "integrity": {
+        "qdrant_points": 40,
+        "catalog_chunks": 40,
+        "chunks_without_vector": 0,
+        "stale_paths": []
+      }
+    },
+    {
+      "repo": "itsdangerous",
+      "download_s": 0.968,
+      "extract_s": 0.048,
+      "cold": {
+        "mode": "full",
+        "wall_s": 8.338,
+        "files": 42,
+        "chunks": 125,
+        "added": 42,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0,
+        "chunks_embedded": 125,
+        "ms_per_file": 198.52,
+        "ms_per_chunk": 66.7,
+        "perf": {
+          "total_s": 8.337,
+          "stages_s": {
+            "discover": 0.006,
+            "read": 0.004,
+            "redact": 0.021,
+            "diff": 0.0,
+            "parse": 0.021,
+            "chunk": 0.001,
+            "embed": 7.837,
+            "vector_upsert": 0.044,
+            "vector_delete": 0.0,
+            "catalog": 0.053,
+            "graph": 0.003,
+            "manifest": 0.001,
+            "finalize": 0.028
+          },
+          "counts": {
+            "chunks_created": 125,
+            "chunks_embedded": 125,
+            "chunks_reused": 0,
+            "embed_requests": 2,
+            "files_ignored": 10,
+            "files_indexed": 42,
+            "files_parsed": 42,
+            "files_seen": 52
+          },
+          "embed_batches": {
+            "n": 2,
+            "mean_s": 3.919,
+            "max_s": 4.211
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "resync": {
+        "mode": "incremental",
+        "wall_s": 0.09,
+        "files": 42,
+        "chunks": 125,
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 42,
+        "chunks_embedded": 0,
+        "ms_per_file": 2.15,
+        "ms_per_chunk": 0.72,
+        "perf": {
+          "total_s": 0.09,
+          "stages_s": {
+            "discover": 0.007,
+            "read": 0.004,
+            "redact": 0.021,
+            "diff": 0.0,
+            "vector_upsert": 0.0,
+            "vector_delete": 0.0,
+            "catalog": 0.004,
+            "graph": 0.004,
+            "manifest": 0.001,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 0,
+            "chunks_embedded": 0,
+            "chunks_reused": 125,
+            "embed_requests": 0,
+            "files_ignored": 10,
+            "files_indexed": 42,
+            "files_parsed": 0,
+            "files_seen": 52
+          },
+          "embed_batches": {
+            "n": 0,
+            "mean_s": null,
+            "max_s": null
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "changes": {
+        "edited": 3,
+        "deleted": 1,
+        "added": 1
+      },
+      "edit": {
+        "mode": "incremental",
+        "wall_s": 0.506,
+        "files": 42,
+        "chunks": 123,
+        "added": 1,
+        "changed": 3,
+        "removed": 1,
+        "unchanged": 38,
+        "chunks_embedded": 6,
+        "ms_per_file": 12.06,
+        "ms_per_chunk": 4.12,
+        "perf": {
+          "total_s": 0.506,
+          "stages_s": {
+            "discover": 0.008,
+            "read": 0.004,
+            "redact": 0.021,
+            "diff": 0.0,
+            "parse": 0.001,
+            "chunk": 0.0,
+            "embed": 0.372,
+            "vector_upsert": 0.014,
+            "vector_delete": 0.018,
+            "catalog": 0.015,
+            "graph": 0.005,
+            "manifest": 0.002,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 6,
+            "chunks_embedded": 6,
+            "chunks_reused": 117,
+            "embed_requests": 1,
+            "files_ignored": 10,
+            "files_indexed": 42,
+            "files_parsed": 4,
+            "files_seen": 52
+          },
+          "embed_batches": {
+            "n": 1,
+            "mean_s": 0.372,
+            "max_s": 0.372
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "integrity": {
+        "qdrant_points": 123,
+        "catalog_chunks": 123,
+        "chunks_without_vector": 0,
+        "stale_paths": []
+      }
+    },
+    {
+      "repo": "reporeader",
+      "cold": {
+        "mode": "full",
+        "wall_s": 10.001,
+        "files": 28,
+        "chunks": 163,
+        "added": 28,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0,
+        "chunks_embedded": 163,
+        "ms_per_file": 357.19,
+        "ms_per_chunk": 61.36,
+        "perf": {
+          "total_s": 10.0,
+          "stages_s": {
+            "discover": 0.005,
+            "read": 0.003,
+            "redact": 0.038,
+            "diff": 0.0,
+            "parse": 0.058,
+            "chunk": 0.003,
+            "embed": 9.47,
+            "vector_upsert": 0.043,
+            "vector_delete": 0.0,
+            "catalog": 0.037,
+            "graph": 0.003,
+            "manifest": 0.001,
+            "finalize": 0.004
+          },
+          "counts": {
+            "chunks_created": 163,
+            "chunks_embedded": 163,
+            "chunks_reused": 0,
+            "embed_requests": 3,
+            "files_ignored": 6,
+            "files_indexed": 28,
+            "files_parsed": 28,
+            "files_seen": 34
+          },
+          "embed_batches": {
+            "n": 3,
+            "mean_s": 3.157,
+            "max_s": 3.855
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "resync": {
+        "mode": "incremental",
+        "wall_s": 0.089,
+        "files": 28,
+        "chunks": 163,
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 28,
+        "chunks_embedded": 0,
+        "ms_per_file": 3.18,
+        "ms_per_chunk": 0.55,
+        "perf": {
+          "total_s": 0.089,
+          "stages_s": {
+            "discover": 0.006,
+            "read": 0.004,
+            "redact": 0.039,
+            "diff": 0.0,
+            "vector_upsert": 0.0,
+            "vector_delete": 0.0,
+            "catalog": 0.005,
+            "graph": 0.003,
+            "manifest": 0.001,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 0,
+            "chunks_embedded": 0,
+            "chunks_reused": 163,
+            "embed_requests": 0,
+            "files_ignored": 6,
+            "files_indexed": 28,
+            "files_parsed": 0,
+            "files_seen": 34
+          },
+          "embed_batches": {
+            "n": 0,
+            "mean_s": null,
+            "max_s": null
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "changes": {
+        "edited": 3,
+        "deleted": 1,
+        "added": 1
+      },
+      "edit": {
+        "mode": "incremental",
+        "wall_s": 0.408,
+        "files": 28,
+        "chunks": 163,
+        "added": 1,
+        "changed": 3,
+        "removed": 1,
+        "unchanged": 24,
+        "chunks_embedded": 8,
+        "ms_per_file": 14.58,
+        "ms_per_chunk": 2.51,
+        "perf": {
+          "total_s": 0.408,
+          "stages_s": {
+            "discover": 0.005,
+            "read": 0.003,
+            "redact": 0.038,
+            "diff": 0.0,
+            "parse": 0.001,
+            "chunk": 0.0,
+            "embed": 0.271,
+            "vector_upsert": 0.008,
+            "vector_delete": 0.016,
+            "catalog": 0.013,
+            "graph": 0.004,
+            "manifest": 0.001,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 8,
+            "chunks_embedded": 8,
+            "chunks_reused": 155,
+            "embed_requests": 1,
+            "files_ignored": 6,
+            "files_indexed": 28,
+            "files_parsed": 4,
+            "files_seen": 34
+          },
+          "embed_batches": {
+            "n": 1,
+            "mean_s": 0.271,
+            "max_s": 0.271
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "integrity": {
+        "qdrant_points": 163,
+        "catalog_chunks": 163,
+        "chunks_without_vector": 0,
+        "stale_paths": []
+      }
+    },
+    {
+      "repo": "flask",
+      "download_s": 1.362,
+      "extract_s": 0.219,
+      "cold": {
+        "mode": "full",
+        "wall_s": 71.226,
+        "files": 213,
+        "chunks": 1155,
+        "added": 213,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 0,
+        "chunks_embedded": 1155,
+        "ms_per_file": 334.4,
+        "ms_per_chunk": 61.67,
+        "perf": {
+          "total_s": 71.217,
+          "stages_s": {
+            "discover": 0.038,
+            "read": 0.022,
+            "redact": 0.259,
+            "diff": 0.001,
+            "parse": 0.156,
+            "chunk": 0.012,
+            "embed": 69.61,
+            "vector_upsert": 0.391,
+            "vector_delete": 0.0,
+            "catalog": 0.338,
+            "graph": 0.065,
+            "manifest": 0.004,
+            "finalize": 0.007
+          },
+          "counts": {
+            "chunks_created": 1155,
+            "chunks_embedded": 1155,
+            "chunks_reused": 0,
+            "embed_requests": 19,
+            "files_ignored": 28,
+            "files_indexed": 213,
+            "files_parsed": 213,
+            "files_seen": 241
+          },
+          "embed_batches": {
+            "n": 19,
+            "mean_s": 3.664,
+            "max_s": 4.112
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "resync": {
+        "mode": "incremental",
+        "wall_s": 0.491,
+        "files": 213,
+        "chunks": 1155,
+        "added": 0,
+        "changed": 0,
+        "removed": 0,
+        "unchanged": 213,
+        "chunks_embedded": 0,
+        "ms_per_file": 2.3,
+        "ms_per_chunk": 0.42,
+        "perf": {
+          "total_s": 0.489,
+          "stages_s": {
+            "discover": 0.06,
+            "read": 0.038,
+            "redact": 0.307,
+            "diff": 0.001,
+            "vector_upsert": 0.0,
+            "vector_delete": 0.0,
+            "catalog": 0.023,
+            "graph": 0.03,
+            "manifest": 0.002,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 0,
+            "chunks_embedded": 0,
+            "chunks_reused": 1155,
+            "embed_requests": 0,
+            "files_ignored": 28,
+            "files_indexed": 213,
+            "files_parsed": 0,
+            "files_seen": 241
+          },
+          "embed_batches": {
+            "n": 0,
+            "mean_s": null,
+            "max_s": null
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "changes": {
+        "edited": 3,
+        "deleted": 1,
+        "added": 1
+      },
+      "edit": {
+        "mode": "incremental",
+        "wall_s": 0.997,
+        "files": 213,
+        "chunks": 1155,
+        "added": 1,
+        "changed": 3,
+        "removed": 1,
+        "unchanged": 209,
+        "chunks_embedded": 8,
+        "ms_per_file": 4.68,
+        "ms_per_chunk": 0.86,
+        "perf": {
+          "total_s": 0.995,
+          "stages_s": {
+            "discover": 0.042,
+            "read": 0.024,
+            "redact": 0.267,
+            "diff": 0.001,
+            "parse": 0.002,
+            "chunk": 0.0,
+            "embed": 0.524,
+            "vector_upsert": 0.029,
+            "vector_delete": 0.011,
+            "catalog": 0.031,
+            "graph": 0.044,
+            "manifest": 0.003,
+            "finalize": 0.0
+          },
+          "counts": {
+            "chunks_created": 8,
+            "chunks_embedded": 8,
+            "chunks_reused": 1147,
+            "embed_requests": 1,
+            "files_ignored": 28,
+            "files_indexed": 213,
+            "files_parsed": 4,
+            "files_seen": 241
+          },
+          "embed_batches": {
+            "n": 1,
+            "mean_s": 0.524,
+            "max_s": 0.524
+          },
+          "peak_rss_mb": 0.0
+        }
+      },
+      "integrity": {
+        "qdrant_points": 1155,
+        "catalog_chunks": 1155,
+        "chunks_without_vector": 0,
+        "stale_paths": []
+      }
+    }
+  ]
+}

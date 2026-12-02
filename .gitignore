@@ -17,8 +17,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -84,3 +84,7 @@ htmlcov/
 
 # Local logs
 *.log
+
+# Evaluation cache / engine data
+eval/.cache/
+engine/data/

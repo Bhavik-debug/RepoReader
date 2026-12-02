@@ -1,38 +1,22 @@
 const mongoose = require('mongoose');
-const crypto = require('crypto');
+const { hashPassword, verifyPassword } = require('../lib/auth');
 
 const UserSchema = new mongoose.Schema({
-  username: {
-    type: String,
-    required: true,
-    unique: true,
-    trim: true,
-    minlength: 3
-  },
-  passwordHash: {
-    type: String,
-    required: true
-  },
-  salt: {
-    type: String,
-    required: true
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  }
+  username: { type: String, required: true, unique: true, trim: true, minlength: 3 },
+  passwordHash: { type: String, required: true },
+  salt: { type: String, required: true },
+  // 'scrypt' for new/rehashed accounts; absent = legacy PBKDF2 (1000 iterations), upgraded on next login
+  hashAlgo: { type: String },
+  createdAt: { type: Date, default: Date.now },
 });
 
-// Helper method to set password hash using pbkdf2
-UserSchema.methods.setPassword = function(password) {
-  this.salt = crypto.randomBytes(16).toString('hex');
-  this.passwordHash = crypto.pbkdf2Sync(password, this.salt, 1000, 64, 'sha512').toString('hex');
+UserSchema.methods.setPassword = function setPassword(password) {
+  Object.assign(this, hashPassword(password));
 };
 
-// Helper method to validate password
-UserSchema.methods.validatePassword = function(password) {
-  const hash = crypto.pbkdf2Sync(password, this.salt, 1000, 64, 'sha512').toString('hex');
-  return this.passwordHash === hash;
+// Returns { ok, needsRehash }; comparison is constant-time.
+UserSchema.methods.validatePassword = function validatePassword(password) {
+  return verifyPassword(this, password);
 };
 
 module.exports = mongoose.model('User', UserSchema);
