@@ -7,7 +7,8 @@ import threading
 import httpx
 
 from config import Settings, is_hosted_url
-from providers.base import ProviderError, RetryPolicy, classify_http_error, enforce_hosted_policy, with_retries
+from providers.base import (ProviderError, RetryPolicy, _is_native_load_block, classify_http_error,
+                            enforce_hosted_policy, load_native_model, with_retries)
 
 logger = logging.getLogger("RepoReader.rerank")
 
@@ -26,13 +27,18 @@ class LocalCrossEncoderReranker:
     def _load(self):
         with self._lock:
             if self.model_id not in self._cache:
-                from sentence_transformers import CrossEncoder
                 logger.info("Loading local cross-encoder '%s'", self.model_id)
-                try:
-                    self._cache[self.model_id] = CrossEncoder(self.model_id, max_length=512, local_files_only=True)
-                except Exception:  # noqa: BLE001
-                    self._cache[self.model_id] = CrossEncoder(self.model_id, max_length=512)
+                self._cache[self.model_id] = load_native_model(self._load_uncached, "reranker model")
             return self._cache[self.model_id]
+
+    def _load_uncached(self):
+        from sentence_transformers import CrossEncoder
+        try:
+            return CrossEncoder(self.model_id, max_length=512, local_files_only=True)
+        except Exception as exc:  # noqa: BLE001
+            if _is_native_load_block(exc):
+                raise  # a blocked DLL is not a cache miss; let load_native_model retry it
+            return CrossEncoder(self.model_id, max_length=512)
 
     def is_loaded(self) -> bool:
         return self.model_id in self._cache

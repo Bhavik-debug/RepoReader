@@ -148,3 +148,42 @@ class CircuitBreaker:
         self.failures += 1
         if self.failures >= self.threshold:
             self.opened_at = self.clock()
+
+
+_NATIVE_PKGS = ("sklearn", "scipy")  # where a blocked .pyd leaves partially-imported packages
+
+
+def _is_native_load_block(exc: BaseException) -> bool:
+    text = str(exc)
+    return isinstance(exc, (ImportError, OSError)) and (
+        "Application Control" in text or "DLL load failed" in text or "WinError 4551" in text)
+
+
+def load_native_model(fn: Callable[[], T], what: str, attempts: int = 4) -> T:
+    """Load a local model whose import chain pulls in native extensions (torch, sklearn, ...).
+
+    Windows Smart App Control blocks an unsigned .pyd/.dll the first time it is loaded ("An Application
+    Control policy has blocked this file") and allows it once its cloud check finishes. A failed import
+    can leave half-initialised packages behind, so between attempts those are purged and the load retried
+    instead of failing the whole indexing job. A block that persists becomes a user-readable ProviderError.
+    """
+    import sys
+
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except (ImportError, OSError) as exc:
+            if not _is_native_load_block(exc):
+                raise
+            logger.warning("%s: native library blocked while loading (attempt %d/%d): %s",
+                           what, attempt, attempts, str(exc).splitlines()[0][:200])
+            if attempt == attempts:
+                raise ProviderError(
+                    "unavailable",
+                    f"Could not load the local {what}: Windows blocked a native library ({type(exc).__name__}). "
+                    "This usually clears after Windows finishes checking the file - retry in a minute.",
+                ) from exc
+            for name in [m for m in sys.modules if m.split(".")[0] in _NATIVE_PKGS]:
+                sys.modules.pop(name, None)
+            time.sleep(2 * attempt)
+    raise AssertionError("unreachable")

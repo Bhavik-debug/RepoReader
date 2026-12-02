@@ -16,7 +16,8 @@ import threading
 import httpx
 
 from config import Settings, is_hosted_url
-from providers.base import ProviderError, RetryPolicy, classify_http_error, enforce_hosted_policy, with_retries
+from providers.base import (ProviderError, RetryPolicy, _is_native_load_block, classify_http_error,
+                            enforce_hosted_policy, load_native_model, with_retries)
 
 logger = logging.getLogger("RepoReader.embeddings")
 
@@ -49,17 +50,21 @@ class LocalHFEmbeddingProvider:
     def _load(self):
         with self._lock:
             if self.model_id not in self._cache:
-                from transformers import AutoModel, AutoTokenizer
                 logger.info("Loading local embedding model '%s'", self.model_id)
-                try:  # cache first: startup must not depend on huggingface.co being reachable
-                    tok = AutoTokenizer.from_pretrained(self.model_id, local_files_only=True)
-                    model = AutoModel.from_pretrained(self.model_id, local_files_only=True)
-                except Exception:  # noqa: BLE001
-                    tok = AutoTokenizer.from_pretrained(self.model_id)
-                    model = AutoModel.from_pretrained(self.model_id)
+                tok, model = load_native_model(self._load_uncached, "embedding model")
                 model.eval()
                 self._cache[self.model_id] = (tok, model)
             return self._cache[self.model_id]
+
+    def _load_uncached(self):
+        from transformers import AutoModel, AutoTokenizer
+        try:  # cache first: startup must not depend on huggingface.co being reachable
+            return (AutoTokenizer.from_pretrained(self.model_id, local_files_only=True),
+                    AutoModel.from_pretrained(self.model_id, local_files_only=True))
+        except Exception as exc:  # noqa: BLE001
+            if _is_native_load_block(exc):
+                raise  # a blocked DLL is not a cache miss; let load_native_model retry it
+            return AutoTokenizer.from_pretrained(self.model_id), AutoModel.from_pretrained(self.model_id)
 
     def is_loaded(self) -> bool:
         return self.model_id in self._cache

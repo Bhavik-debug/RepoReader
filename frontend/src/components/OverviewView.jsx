@@ -13,7 +13,7 @@ const SUGGESTED = [
 
 const STAGE_LABELS = {
   download: 'Download', extract: 'Extract', discover: 'Scan', read: 'Read', redact: 'Redact', parse: 'Parse',
-  chunk: 'Chunk', embed_reuse: 'Vector reuse', embed: 'Embed', vector_upsert: 'Vector upsert',
+  chunk: 'Chunk', stage_sources: 'Store sources', embed_reuse: 'Vector reuse', embed: 'Embed', vector_upsert: 'Vector upsert',
   vector_delete: 'Vector cleanup', catalog: 'Catalog', graph: 'Graph', manifest: 'Manifest', finalize: 'Finalize',
 };
 

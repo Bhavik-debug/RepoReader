@@ -291,7 +291,9 @@ def run_index_job(eng: Engine, req: IndexRequest) -> dict:
         return {"status": "FAILED", "error": msg}
     except Exception as e:  # noqa: BLE001
         logger.exception("Unexpected indexing error for %s", req.repo_id)
-        msg = f"Indexing failed in the AI engine ({type(e).__name__}). Check the engine logs and retry."
+        detail = str(e).splitlines()[0][:140] if str(e) else ""
+        msg = (f"Indexing failed in the AI engine ({type(e).__name__}{': ' + detail if detail else ''}). "
+               "Check the engine logs and retry.")
         reporter.close()
         reporter.post({"status": "FAILED", "error": msg}, final=True)
         return {"status": "FAILED", "error": msg}

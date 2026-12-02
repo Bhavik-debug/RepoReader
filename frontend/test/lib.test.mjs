@@ -55,3 +55,8 @@ test('module layout places dependents left of dependencies and survives cycles',
   assert.equal(l.links.length, 3);
   assert.ok(l.links.every((k) => k.path.startsWith('M')));
 });
+
+test('linkifyMarkers collapses repeated markers into one chip', () => {
+  assert.equal(linkifyMarkers('x [S2][S2]. y [S2] [S2] z [S1, S1, S3]', 3),
+    'x [S2](#cite-2). y [S2](#cite-2) z [S1](#cite-1) [S3](#cite-3)');
+});

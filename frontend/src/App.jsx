@@ -120,6 +120,9 @@ function Workspace({ auth, onLogout }) {
     if (repoId && queryable) loadSessions(repoId).catch((e) => toast.push({ tone: 'err', text: e.message }));
   }, [repoId, queryable]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The source panel belongs to the page that opened it; leaving it open covered the next page's content.
+  useEffect(() => { setSource(null); }, [view]);
+
   const navigate = (v) => {
     setNavOpen(false);
     if (v === 'repos' || v === 'system') { setRepoId(null); setView(v); return; }
